@@ -1,111 +1,114 @@
-# StuVity — Study With Velocity
+<div align="center">
+  <img src="./public/icons/icon-192.png" alt="StuVity Emblem" width="92" height="92" />
+  <h1>StuVity — Study With Velocity</h1>
+  <p>
+    <em>An unhurried, deeply focused AI-powered study studio crafted for Indian students in Classes 8–12.</em>
+  </p>
 
-An AI-powered study studio built for Indian students in **Classes 8–12**, bringing together a personal AI tutor, conflict-free weekly study planner, digital resource library, and mindful break zone in one Next.js + Supabase application.
+  <p>
+    <a href="https://stuvity.vercel.app">
+      <img src="https://img.shields.io/badge/Live%20Studio-stuvity.vercel.app-176B52?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Studio" />
+    </a>
+    <a href="https://github.com/nikunj-alt/stuvity/releases/tag/v1.0.0">
+      <img src="https://img.shields.io/badge/Release-v1.0.0%20APK%20%26%20EXE-C99730?style=for-the-badge&logo=github&logoColor=white" alt="Releases" />
+    </a>
+    <a href="./LICENSE">
+      <img src="https://img.shields.io/badge/License-MIT-344C3D?style=for-the-badge" alt="MIT License" />
+    </a>
+  </p>
 
-**Live URL:** https://stuvity.vercel.app
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+    <img src="https://img.shields.io/badge/Platforms-Web%20%C2%B7%20Android%20%C2%B7%20Windows-101D17?style=flat-square" alt="Platforms" />
+  </p>
+
+  <p>
+    <a href="https://stuvity.vercel.app"><strong>Launch Web Studio →</strong></a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="https://github.com/nikunj-alt/stuvity/releases/tag/v1.0.0"><strong>Download Android APK & Windows EXE →</strong></a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="https://t.me/stuvityofficial"><strong>Telegram Community →</strong></a>
+  </p>
+</div>
+
+<p align="center">
+  <img src="./public/backdrops/home.jpg" alt="StuVity Twilight Study Studio" width="100%" />
+</p>
 
 ---
 
-## Key Features
+## Philosophy
 
-- **Home Studio (`/home`):** Daily progress snapshot, active study streak, today's timetable, daily inspirational quote, recent resources, and `⌘K` quick-jump command palette.
-- **Gyani Baba (`/gyani-baba`):** AI study partner powered by the Google Gemini API (`/api/gyani`) with 5 learning modes (`Easy Explanation`, `Detailed Learning`, `Exam Preparation`, `Quick Revision`, `Practice`), English/Hindi support, class/stream context, and per-user rate limiting.
-- **Punctual Pandit (`/punctual-pandit`):** Conflict-free 7-day study planner with manual session creation, overlap detection, auto-generated weekly schedules, and completion tracking.
-- **Padhaku Corner (`/padhaku-corner` & `/padhaku-corner/downloads`):** Filterable digital library of notes, chapter summaries, worksheets, and sample papers backed by Supabase Storage (`stuvity-books`).
-- **Chillama (`/chillama`):** Dedicated break lounge with external movie and anime destinations.
-- **Pricing (`/pricing`):** Free and Pro plan comparison with subscription history (`/api/subscription`).
-- **Auth & Guest Demo (`/login`, `/register`, `/forgot-password`, `/onboarding`, `/auth/callback`):** Email/password auth, Google OAuth via server-side PKCE callback (`/auth/callback`), and a zero-signup Guest Demo mode.
-- **Admin Console (`/admin`):** Role-guarded dashboard (`/api/admin`, `/api/admin/stats`) for managing resources, daily quotes, announcements, and support tickets.
+Most student tools feel loud, cluttered, and built like spreadsheets. **StuVity** takes an organic editorial approach — pairing warm paper textures, botanical forest palettes, calm typography, and distraction-free study workflows across web, mobile, and desktop.
 
 ---
 
-## Tech Stack
+## Available Everywhere
 
-- **Framework:** Next.js `16.4.6` (App Router, Turbopack, Cache Components) & React `19.3.0`
-- **Language & Styling:** TypeScript `5`, Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`)
-- **Typography & Themes:** `Bricolage Grotesque`, `Inter`, `Cormorant Garamond`, and `JetBrains Mono` with 3 studio themes (`Sage Oat`, `Forest Night`, `Warm Linen`) and custom per-route backdrops in `public/backdrops/`
-- **Backend & Auth:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) in the `stuvity` Postgres schema with Row Level Security
-- **AI:** Google Gemini REST API (`GEMINI_API_KEY`, `GEMINI_MODEL`)
-- **Hosting:** Vercel (`stuvity.vercel.app`)
+| Platform | Package | Link |
+| :--- | :--- | :--- |
+| **Web Studio** | Progressive Web App (Desktop & Phone) | **[stuvity.vercel.app](https://stuvity.vercel.app)** |
+| **Android** | Signed TWA App (`app.vercel.stuvity.twa`) | **[StuVity-Android.apk](https://github.com/nikunj-alt/stuvity/releases/tag/v1.0.0)** |
+| **Windows (Portable)** | Standalone executable (zero install) | **[StuVity-Portable.exe](https://github.com/nikunj-alt/stuvity/releases/tag/v1.0.0)** |
+| **Windows (Installer)** | Desktop & Start Menu one-click setup | **[StuVity-Setup.exe](https://github.com/nikunj-alt/stuvity/releases/tag/v1.0.0)** |
 
 ---
 
-## Project Structure
+## Studio Modules
+
+| Module | Route | Highlights |
+| :--- | :--- | :--- |
+| **Home Studio** | `/home` | Daily study snapshot, streak & focus counters, today's blocks, curated quote, and `⌘K` quick-jump palette |
+| **Gyani Baba** | `/gyani-baba` | Adaptive AI study mentor with 5 learning modes (`Easy Explanation`, `Detailed Learning`, `Exam Preparation`, `Quick Revision`, `Practice`) and English/Hindi support |
+| **Punctual Pandit** | `/punctual-pandit` | Conflict-free 7-day study timetable with overlap detection, smart schedule generation, and block completion tracking |
+| **Padhaku Corner** | `/padhaku-corner` | Filterable notes, chapter summaries, worksheets, and sample papers by class (`8–12`), subject, and format |
+| **Chillama** | `/chillama` | Dedicated break lounge for mindful downtime between intense study sessions |
+| **Admin Console** | `/admin` | Role-protected console for publishing library resources, daily quotes, announcements, and resolving student support tickets |
+
+---
+
+## Craft & Visual System
+
+- **Three Curated Palettes:** `Sage Oat` (light botanical paper), `Forest Night` (low-glare midnight emerald), and `Warm Linen` (classic sunlit cream).
+- **Editorial Typography:** `Bricolage Grotesque` for crisp headings, `Inter` for clean UI legibility, `Cormorant Garamond` for italic display accents, and `JetBrains Mono` for timers and stats.
+- **Responsive Phone & Laptop Modes:** Automatic device detection pairs a floating pill header on laptops with a thumb-friendly frosted bottom dock and collapsible tutor settings on phones.
+- **Signature Motion:** Botanical startup reveal curtain, orbital brand loader, top navigation streak bar, and calm surface entrances.
+
+---
+
+## Architecture Overview
 
 ```text
-src/
-├── app/
-│   ├── (auth)/          # /login, /register, /forgot-password, /onboarding
-│   ├── (app)/           # /home, /gyani-baba, /punctual-pandit, /padhaku-corner,
-│   │                    # /chillama, /pricing, /profile, /settings, /support, /admin, ...
-│   ├── auth/callback/   # Server-side PKCE OAuth / email redirect callback
-│   └── api/             # /api/gyani, /api/resource-download, /api/subscription, /api/admin
-├── components/          # AppShell, Footer, PageBackdrop, ThemeProvider, ThemeSwitcher, UI primitives
-├── lib/
-│   ├── gemini/          # Gemini config & usage/rate-limit helpers
-│   ├── supabase/        # Browser & server SSR clients + generated DB types
-│   └── constants.ts
-└── middleware.ts        # Canonical production host redirect
-supabase/
-└── migrations/
-    └── 20261202000000_stuvity_schema.sql
+stuvity/
+├── src/
+│   ├── app/             # Next.js App Router pages, PWA manifest, OAuth callback, & API routes
+│   ├── components/      # AppShell, Footer, PageBackdrop, StartupSplash, ThemeProvider, & UI kit
+│   └── lib/             # Supabase SSR clients, Gemini tutor helpers, constants, & device hook
+├── public/
+│   ├── backdrops/       # Custom per-route atmospheric studio artwork
+│   ├── icons/           # PWA & adaptive launcher icons
+│   └── .well-known/     # Digital Asset Links for fullscreen Android TWA verification
+├── mobile/              # Android Trusted Web Activity (Gradle + AndroidBrowserHelper)
+├── desktop/             # Windows Electron desktop wrapper & offline fallback view
+└── supabase/            # Postgres schema, RLS policies, & storage configuration
 ```
 
 ---
 
-## Getting Started
+## Technology Stack
 
-### 1. Install dependencies
-
-```bash
-npm install
-```
-
-### 2. Configure environment variables
-
-Copy `.env.example` to `.env.local` and fill in your credentials:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-3.5-flash-lite
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-> Leave `GEMINI_API_KEY` empty to run in demo mode without AI responses (`503` unconfigured state handled gracefully in UI).
-
-### 3. Set up Supabase
-
-1. Apply `supabase/migrations/20261202000000_stuvity_schema.sql` to your Supabase project (creates the `stuvity` schema, tables, triggers, RLS policies, and `stuvity-books` bucket).
-2. In **Supabase Dashboard → Authentication → URL Configuration**, set:
-   - **Site URL:** `https://stuvity.vercel.app` (or `http://localhost:3000` for local-only dev)
-   - **Redirect URLs:** `https://stuvity.vercel.app/**` and `http://localhost:3000/**`
-3. Enable the **Google** provider under **Authentication → Providers** if using Google OAuth.
-
-### 4. Grant Admin Access
-
-To promote an existing user to admin, run in the Supabase SQL Editor:
-
-```sql
-update stuvity.profiles
-set role = 'admin'
-where email = 'your-email@example.com';
-```
+- **Core Web:** Next.js 16 (App Router, Turbopack, Cache Components), React 19, TypeScript 5, Tailwind CSS 4
+- **Data, Auth & Storage:** Supabase Auth (Email + Google PKCE OAuth), PostgreSQL with Row Level Security, Supabase Storage
+- **AI Engine:** Google Gemini REST API with per-user rate limiting and mode-aware prompting
+- **Native Wrappers:** Android Trusted Web Activity (Gradle) & Windows Desktop (Electron + electron-builder)
+- **Cloud Delivery:** Vercel Production Hosting & GitHub Actions automated native builds
 
 ---
 
-## Scripts
+## License
 
-```bash
-npm run dev     # Start local development server at http://localhost:3000
-npm run build   # Build production bundle
-npm run start   # Start production server
-npm run lint    # Run ESLint
-```
-
----
-
-## Deployment
-
-Deploy to Vercel with the environment variables from `.env.example` configured for Production and Preview. Connect the GitHub repository under **Vercel Project Settings → Git** to enable automatic deployments on push to `main`.
+Released under the **[MIT License](./LICENSE)** © 2026 Nikunj Kumar.
