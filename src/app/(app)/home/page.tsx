@@ -6,6 +6,7 @@ import Link from "next/link";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
+import { Reveal } from "@/components/reveal";
 import { Badge, Button, Card, SectionTitle, Skeleton, cx } from "@/components/ui";
 import { ROUTES, TELEGRAM_URL, TELEGRAM_HANDLE } from "@/lib/constants";
 import type { Database } from "@/lib/supabase/database.types";
@@ -324,75 +325,79 @@ export default function HomePage() {
           </div>
 
           {/* Quick Access Tools */}
-          <section>
-            <SectionTitle
-              eyebrow="Workspace"
-              title="Everything you need"
-              subtitle="Four focused tools designed for daily student clarity"
-            />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {QUICK_LINKS.map((q, idx) => (
-                <Link
-                  key={q.href}
-                  href={q.href}
-                  style={{ "--stagger-index": idx } as React.CSSProperties}
-                  className="sv-stagger group block cursor-pointer"
-                >
-                  <Card glow className="h-full p-5">
-                    <div className="flex items-start justify-between">
-                      <span className="inline-grid h-11 w-11 place-items-center rounded-xl bg-leaf-deep/10 text-leaf-deep transition-colors group-hover:bg-leaf-deep group-hover:text-white">
-                        <Icon name={q.icon} size={20} />
-                      </span>
-                      <Icon
-                        name="arrowRight"
-                        size={15}
-                        className="text-tea opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
-                      />
-                    </div>
-                    <p className="mt-4 font-display text-lg font-semibold text-ink group-hover:text-leaf-deep">
-                      {q.label}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-moss">{q.desc}</p>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          {/* Recent Resources */}
-          <section>
-            <SectionTitle
-              eyebrow="Library"
-              title="Recently added notes"
-              subtitle="Fresh study material from Padhaku Corner"
-              action={
-                <Link href={ROUTES.library} className="text-sm font-medium text-leaf-deep hover:text-tea hover:underline">
-                  Browse library →
-                </Link>
-              }
-            />
-            {resources.length === 0 ? (
-              <Card className="p-6 text-center text-sm text-moss">
-                No resources published yet. Check back soon!
-              </Card>
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {resources.map((r) => (
-                  <Card key={r.id} glow className="flex items-center gap-3.5 p-4">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-tea/15 text-tea">
-                      <Icon name="download" size={18} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-ink">{r.title}</p>
-                      <p className="truncate text-xs text-inksoft">
-                        Class {r.class_level} · {r.subject} · {r.resource_type}
+          <Reveal>
+            <section>
+              <SectionTitle
+                eyebrow="Workspace"
+                title="Everything you need"
+                subtitle="Four focused tools designed for daily student clarity"
+              />
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {QUICK_LINKS.map((q, idx) => (
+                  <Link
+                    key={q.href}
+                    href={q.href}
+                    style={{ "--stagger-index": idx } as React.CSSProperties}
+                    className="sv-stagger group block cursor-pointer"
+                  >
+                    <Card glow className="h-full p-5">
+                      <div className="flex items-start justify-between">
+                        <span className="inline-grid h-11 w-11 place-items-center rounded-xl bg-leaf-deep/10 text-leaf-deep transition-colors group-hover:bg-leaf-deep group-hover:text-white">
+                          <Icon name={q.icon} size={20} />
+                        </span>
+                        <Icon
+                          name="arrowRight"
+                          size={15}
+                          className="text-tea opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+                        />
+                      </div>
+                      <p className="mt-4 font-display text-lg font-semibold text-ink group-hover:text-leaf-deep">
+                        {q.label}
                       </p>
-                    </div>
-                  </Card>
+                      <p className="mt-1 text-xs leading-relaxed text-moss">{q.desc}</p>
+                    </Card>
+                  </Link>
                 ))}
               </div>
-            )}
-          </section>
+            </section>
+          </Reveal>
+
+          {/* Recent Resources */}
+          <Reveal delay={90}>
+            <section>
+              <SectionTitle
+                eyebrow="Library"
+                title="Recently added notes"
+                subtitle="Fresh study material from Padhaku Corner"
+                action={
+                  <Link href={ROUTES.library} className="text-sm font-medium text-leaf-deep hover:text-tea hover:underline">
+                    Browse library →
+                  </Link>
+                }
+              />
+              {resources.length === 0 ? (
+                <Card className="p-6 text-center text-sm text-moss">
+                  No resources published yet. Check back soon!
+                </Card>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {resources.map((r) => (
+                    <Card key={r.id} glow className="flex items-center gap-3.5 p-4">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-tea/15 text-tea">
+                        <Icon name="download" size={18} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-ink">{r.title}</p>
+                        <p className="truncate text-xs text-inksoft">
+                          Class {r.class_level} · {r.subject} · {r.resource_type}
+                        </p>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </section>
+          </Reveal>
         </>
       )}
 

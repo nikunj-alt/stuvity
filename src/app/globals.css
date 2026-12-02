@@ -312,6 +312,137 @@ body {
   animation-delay: calc(var(--stagger-index, 0) * 55ms);
 }
 
+@keyframes sv-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sv-orbit-cw {
+  animation: sv-orbit-cw 6s linear infinite;
+}
+
+@keyframes sv-orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+.sv-orbit-ccw {
+  animation: sv-orbit-ccw 9s linear infinite;
+}
+
+@keyframes sv-ring-draw {
+  from {
+    stroke-dashoffset: 340;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.sv-ring-draw {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  animation: sv-ring-draw 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sv-text-rise {
+  from {
+    opacity: 0;
+    transform: translateY(105%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+}
+.sv-text-rise {
+  animation: sv-text-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sv-line-grow {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+.sv-line-grow {
+  animation: sv-line-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sv-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.sv-progress-fill {
+  transform-origin: left center;
+  animation: sv-progress-fill 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sv-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+.sv-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.sv-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  animation: sv-shimmer-sweep 1.5s infinite ease-in-out;
+}
+.dark .sv-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 100%
+  );
+}
+
+@keyframes sv-route-streak {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(0.9);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.sv-route-streak {
+  transform-origin: left center;
+  animation: sv-route-streak 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .font-display {
   font-family: var(--font-display);
 }

@@ -8,6 +8,7 @@ import { Brand } from "./brand";
 import { Footer } from "./footer";
 import { Icon, type IconName } from "./icons";
 import { PageBackdrop } from "./page-backdrop";
+import { RouteProgress } from "./route-progress";
 import { ThemeSwitcher } from "./theme-switcher";
 import { Badge, cx } from "./ui";
 import { MAIN_NAV, ROUTES, TELEGRAM_URL } from "@/lib/constants";
@@ -78,6 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative flex min-h-screen flex-col">
+      <RouteProgress />
       <PageBackdrop />
 
       {/* Floating Pill Header — EcoBrew signature layout */}

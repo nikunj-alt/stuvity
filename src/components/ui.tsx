@@ -266,11 +266,13 @@ export function Badge({
 export function Spinner({ className }: { className?: string }) {
   return (
     <span
-      className={cx(
-        "h-5 w-5 animate-spin rounded-full border-2 border-leaf-deep border-t-transparent",
-        className
-      )}
-    />
+      role="status"
+      aria-label="Loading"
+      className={cx("relative inline-grid h-6 w-6 place-items-center", className)}
+    >
+      <span className="sv-orbit-cw absolute inset-0 rounded-full border-2 border-leaf-deep/20 border-t-leaf-deep" />
+      <span className="sv-orbit-ccw absolute inset-1 rounded-full border-2 border-transparent border-b-tea" />
+    </span>
   );
 }
 
@@ -279,7 +281,7 @@ export function Skeleton({ className }: { className?: string }) {
     <div
       aria-hidden="true"
       className={cx(
-        "animate-pulse rounded-2xl bg-kraft-dark/70 dark:bg-kraft-dark/60",
+        "sv-skeleton rounded-2xl bg-kraft-dark/70 dark:bg-kraft-dark/60",
         className
       )}
     />
