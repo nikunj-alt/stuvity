@@ -1,176 +1,376 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "./auth-provider";
 import { Brand } from "./brand";
-import { Icon } from "./icons";
+import { Footer } from "./footer";
+import { Icon, type IconName } from "./icons";
 import { PageBackdrop } from "./page-backdrop";
 import { ThemeSwitcher } from "./theme-switcher";
 import { Badge, cx } from "./ui";
 import { MAIN_NAV, ROUTES, TELEGRAM_URL } from "@/lib/constants";
 
+const QUICK_ROUTES: ReadonlyArray<{
+  label: string;
+  desc: string;
+  href: string;
+  icon: IconName;
+}> = [
+  { label: "Home Studio", desc: "Overview, streak & today's timetable", href: ROUTES.home, icon: "home" },
+  { label: "Gyani Baba", desc: "AI tutor with 5 adaptive learning modes", href: ROUTES.gyani, icon: "bot" },
+  { label: "Punctual Pandit", desc: "Smart conflict-free study planner", href: ROUTES.pandit, icon: "calendar" },
+  { label: "Padhaku Corner", desc: "Notes, worksheets & sample papers", href: ROUTES.library, icon: "library" },
+  { label: "Chillama", desc: "Movies & anime break zone", href: ROUTES.chillama, icon: "gamepad" },
+  { label: "Pricing", desc: "Free & Pro student plans", href: ROUTES.pricing, icon: "tag" },
+  { label: "My Profile", desc: "Class, stream & study language", href: ROUTES.profile, icon: "user" },
+  { label: "Settings", desc: "Palette, password & preferences", href: ROUTES.settings, icon: "settings" },
+  { label: "Help & Support", desc: "FAQs & support tickets", href: ROUTES.support, icon: "help" },
+];
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { isGuest, profile, user } = useAuth();
+  const router = useRouter();
+  const { isGuest, profile, user, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const isActive = (href: string) =>
     href !== ROUTES.home ? pathname.startsWith(href) : pathname === href;
 
-  const navLink = (href: string, label: string, icon: string) => {
-    const active = isActive(href);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      } else if (e.key === "Escape") {
+        setSearchOpen(false);
+        setUserMenuOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const searchItems = [
+    ...QUICK_ROUTES,
+    ...(profile?.role === "admin"
+      ? [{ label: "Admin Panel", desc: "Resources, quotes & support console", href: ROUTES.admin, icon: "shield" as IconName }]
+      : []),
+  ].filter((item) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
     return (
-      <Link
-        key={href}
-        href={href}
-        onClick={() => setMobileOpen(false)}
-        className={cx(
-          "group relative flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium transition-all duration-200",
-          active
-            ? "bg-brand-faint text-brand dark:text-brand-soft shadow-[0_0_24px_-4px_var(--sv-primary)] clay-inset ring-1 ring-brand/30"
-            : "text-inksoft hover:bg-surface2/80 hover:text-ink hover:translate-x-0.5"
-        )}
-      >
-        {active && (
-          <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-gradient-to-b from-brand to-positive" />
-        )}
-        <Icon
-          name={icon as never}
-          size={19}
-          className={cx(
-            "transition-transform duration-200",
-            active ? "scale-105 text-brand" : "group-hover:scale-110"
-          )}
-        />
-        <span>{label}</span>
-      </Link>
+      item.label.toLowerCase().includes(q) ||
+      item.desc.toLowerCase().includes(q)
     );
+  });
+
+  const handleLogout = async () => {
+    setUserMenuOpen(false);
+    await signOut();
+    router.replace(ROUTES.login);
   };
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative flex min-h-screen flex-col">
       <PageBackdrop />
 
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface/65 backdrop-blur-2xl lg:flex">
-        <div className="flex h-16 items-center border-b border-line px-5">
-          <Link href={ROUTES.home} className="transition-transform hover:scale-[1.02]">
+      {/* Floating Pill Header — EcoBrew signature layout */}
+      <header className="sticky top-3 z-40 px-3 sm:px-6">
+        <div className="glass-strong mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 rounded-full px-4 sm:px-6 shadow-natural">
+          {/* Left: Brand mark */}
+          <Link href={ROUTES.home} className="shrink-0 transition-opacity hover:opacity-90">
             <Brand size="sm" />
           </Link>
-        </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {MAIN_NAV.map((n) => navLink(n.href, n.label, n.icon))}
-        </nav>
-        <div className="space-y-1 border-t border-line p-3">
-          {navLink(ROUTES.profile, "My Profile", "user")}
-          {navLink(ROUTES.settings, "Settings", "settings")}
-          {navLink(ROUTES.support, "Help & Support", "help")}
-          {profile?.role === "admin" && navLink(ROUTES.admin, "Admin", "shield")}
-        </div>
-        <div className="space-y-2 border-t border-line p-3">
-          <ThemeSwitcher />
-          <a
-            href={TELEGRAM_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2 text-xs font-semibold text-inksoft transition-all duration-200 hover:bg-surface2/80 hover:text-ink"
-          >
-            <Icon name="telegram" size={17} />
-            <span>Telegram Community</span>
-            <Icon name="external" size={13} className="ml-auto opacity-75" />
-          </a>
-        </div>
-      </aside>
 
-      {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-surface/75 px-4 backdrop-blur-xl lg:hidden">
-        <Link href={ROUTES.home}>
-          <Brand size="sm" />
-        </Link>
-        <div className="flex items-center gap-2">
-          <ThemeSwitcher compact />
-          <button
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Open menu"
-            className="grid h-11 w-11 cursor-pointer place-items-center rounded-[var(--radius-btn)] border border-line bg-surface/80 text-inksoft transition-colors hover:bg-surface2 hover:border-brand/35"
-          >
-            <Icon name="menu" size={20} />
-          </button>
+          {/* Center-left: Quick-jump search pill (Cmd+K) */}
+          <div className="hidden max-w-xs flex-1 md:block">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="group flex min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 px-3.5 py-1.5 text-xs text-stone transition-all hover:bg-white dark:hover:bg-white/10"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Icon name="search" size={14} className="text-tea shrink-0" />
+                <span className="truncate">Jump to tutor, planner, notes…</span>
+              </span>
+              <kbd className="hidden shrink-0 rounded-md bg-black/5 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-inksoft group-hover:bg-leaf-deep group-hover:text-white transition-colors sm:inline-block">
+                ⌘K
+              </kbd>
+            </button>
+          </div>
+
+          {/* Center: Horizontal Desktop Nav Links */}
+          <nav className="hidden xl:flex items-center gap-1" aria-label="Main">
+            {MAIN_NAV.map((n) => {
+              const active = isActive(n.href);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className={cx(
+                    "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all",
+                    active
+                      ? "bg-leaf-deep text-white shadow-soft"
+                      : "text-moss hover:bg-white/60 dark:hover:bg-white/10 hover:text-leaf-deep dark:hover:text-ink"
+                  )}
+                >
+                  <Icon name={n.icon as IconName} size={14} />
+                  <span>{n.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right: Theme switcher, Account menu, Mobile menu */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Quick search"
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink md:hidden"
+            >
+              <Icon name="search" size={16} />
+            </button>
+
+            <ThemeSwitcher compact />
+
+            {/* Account dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((v) => !v)}
+                aria-label="Account menu"
+                aria-expanded={userMenuOpen}
+                className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/10 dark:border-white/15 bg-white/70 dark:bg-white/10 pl-2 pr-3 text-xs font-semibold text-ink transition-all hover:bg-white dark:hover:bg-white/15"
+              >
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-leaf-deep text-[11px] font-bold text-white">
+                  {isGuest
+                    ? "G"
+                    : (profile?.full_name || user?.email || "S").charAt(0).toUpperCase()}
+                </span>
+                <span className="hidden sm:inline max-w-[96px] truncate">
+                  {isGuest ? "Guest" : profile?.full_name?.split(" ")[0] || "Account"}
+                </span>
+                <Icon name="chevronDown" size={13} className="opacity-70" />
+              </button>
+
+              {userMenuOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
+                  <div className="sv-pop glass-strong absolute right-0 top-12 z-50 w-56 rounded-2xl p-2 shadow-natural">
+                    <div className="border-b border-line px-3 py-2">
+                      <p className="truncate text-xs font-semibold text-ink">
+                        {isGuest ? "Guest Demo" : profile?.full_name || "Student"}
+                      </p>
+                      <p className="truncate text-[11px] text-inksoft">
+                        {isGuest ? "Sign in to save progress" : profile?.email || user?.email}
+                      </p>
+                    </div>
+                    <div className="mt-1 space-y-0.5">
+                      <Link
+                        href={ROUTES.profile}
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink hover:bg-black/5 dark:hover:bg-white/5"
+                      >
+                        <Icon name="user" size={14} /> My Profile
+                      </Link>
+                      <Link
+                        href={ROUTES.settings}
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink hover:bg-black/5 dark:hover:bg-white/5"
+                      >
+                        <Icon name="settings" size={14} /> Settings
+                      </Link>
+                      <Link
+                        href={ROUTES.support}
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink hover:bg-black/5 dark:hover:bg-white/5"
+                      >
+                        <Icon name="help" size={14} /> Help &amp; Support
+                      </Link>
+                      {profile?.role === "admin" && (
+                        <Link
+                          href={ROUTES.admin}
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-leaf-deep dark:text-sprout hover:bg-leaf-deep/10"
+                        >
+                          <Icon name="shield" size={14} /> Admin Panel
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-500/10"
+                      >
+                        <Icon name="logOut" size={14} /> {isGuest ? "Exit Guest" : "Sign out"}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Mobile/tablet drawer trigger */}
+            <button
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label="Open navigation menu"
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink xl:hidden"
+            >
+              <Icon name="menu" size={18} />
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile drawer */}
+      {/* Mobile / Tablet Navigation Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
+        <div className="fixed inset-0 z-50 xl:hidden">
           <div
             className="absolute inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="sv-pop absolute inset-y-0 right-0 flex w-72 flex-col border-l border-line bg-surface/92 shadow-clay-lg backdrop-blur-2xl">
+          <aside className="sv-pop glass-strong absolute inset-y-0 right-0 flex w-72 flex-col shadow-natural">
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
               <Brand size="sm" />
               <button
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="grid h-9 w-9 place-items-center rounded-[var(--radius-btn)] border border-line text-inksoft transition-colors hover:bg-surface2 hover:border-brand/35"
+                className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-line text-inksoft hover:text-ink"
               >
-                <Icon name="x" size={18} />
+                <Icon name="x" size={17} />
               </button>
             </div>
             <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-              {MAIN_NAV.map((n) => navLink(n.href, n.label, n.icon))}
+              {MAIN_NAV.map((n) => {
+                const active = isActive(n.href);
+                return (
+                  <Link
+                    key={n.href}
+                    href={n.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cx(
+                      "flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                      active
+                        ? "bg-leaf-deep text-white"
+                        : "text-ink hover:bg-black/5 dark:hover:bg-white/5"
+                    )}
+                  >
+                    <Icon name={n.icon as IconName} size={18} />
+                    <span>{n.label}</span>
+                  </Link>
+                );
+              })}
+              <div className="my-2 border-t border-line pt-2 space-y-1">
+                <Link href={ROUTES.profile} onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2 text-sm text-inksoft hover:text-ink">
+                  <Icon name="user" size={18} /> My Profile
+                </Link>
+                <Link href={ROUTES.settings} onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2 text-sm text-inksoft hover:text-ink">
+                  <Icon name="settings" size={18} /> Settings
+                </Link>
+                <Link href={ROUTES.support} onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2 text-sm text-inksoft hover:text-ink">
+                  <Icon name="help" size={18} /> Help &amp; Support
+                </Link>
+                {profile?.role === "admin" && (
+                  <Link href={ROUTES.admin} onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-semibold text-leaf-deep dark:text-sprout">
+                    <Icon name="shield" size={18} /> Admin Panel
+                  </Link>
+                )}
+              </div>
             </nav>
-            <div className="space-y-1 border-t border-line p-3">
-              {navLink(ROUTES.profile, "My Profile", "user")}
-              {navLink(ROUTES.settings, "Settings", "settings")}
-              {navLink(ROUTES.support, "Help & Support", "help")}
-              {profile?.role === "admin" && navLink(ROUTES.admin, "Admin", "shield")}
-            </div>
-            <div className="space-y-2 border-t border-line p-4">
+            <div className="space-y-3 border-t border-line p-4">
               <ThemeSwitcher />
               <a
                 href={TELEGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 pt-1 text-sm font-medium text-inksoft hover:text-ink"
+                className="flex items-center gap-2 text-xs font-medium text-inksoft hover:text-leaf-deep"
               >
-                <Icon name="telegram" size={18} />
-                Telegram
-                <Icon name="external" size={13} className="ml-auto" />
+                <Icon name="telegram" size={16} /> Telegram Community
+                <Icon name="external" size={12} className="ml-auto" />
               </a>
             </div>
           </aside>
         </div>
       )}
 
-      {/* Main content with per-route entrance animation */}
-      <div className="lg:pl-64">
-        <main
-          key={pathname}
-          className="sv-fade-up mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+      {/* Command Search Modal (Cmd+K) */}
+      {searchOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-20 backdrop-blur-md sm:pt-28"
+          onClick={() => setSearchOpen(false)}
         >
-          {children}
-        </main>
-
-        {/* Inline user strip (top-right, desktop) */}
-        <div className="pointer-events-none fixed right-5 top-5 z-20 hidden lg:block">
-          {isGuest && (
-            <Badge tone="accent" className="pointer-events-auto shadow-clay backdrop-blur-md">
-              <Icon name="eye" size={13} /> Guest demo
-            </Badge>
-          )}
-          {!isGuest && user && profile && (
-            <div className="pointer-events-auto flex items-center gap-2">
-              <Badge tone="brand" className="shadow-clay backdrop-blur-md">
-                <span className="h-1.5 w-1.5 rounded-full bg-positive animate-pulse" />
-                {profile.full_name?.split(" ")[0] || "Student"}
-              </Badge>
+          <div
+            className="sv-pop glass-strong w-full max-w-xl overflow-hidden rounded-2xl p-4 shadow-natural sm:p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 border-b border-line pb-3">
+              <Icon name="search" size={18} className="text-tea shrink-0" />
+              <input
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Jump to a study tool or page…"
+                className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-inksoft"
+              />
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="cursor-pointer rounded-md border border-line px-2 py-0.5 font-mono text-[10px] text-inksoft"
+              >
+                ESC
+              </button>
             </div>
-          )}
+            <div className="mt-3 max-h-80 space-y-1 overflow-y-auto">
+              {searchItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setSearchQuery("");
+                  }}
+                  className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-leaf-deep/10"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-leaf-deep/10 text-leaf-deep dark:text-sprout">
+                      <Icon name={item.icon} size={16} />
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-ink">{item.label}</p>
+                      <p className="text-xs text-inksoft">{item.desc}</p>
+                    </div>
+                  </div>
+                  <Icon name="arrowRight" size={14} className="text-inksoft" />
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Main Content */}
+      <main
+        key={pathname}
+        className="sv-fade-up mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8"
+      >
+        {isGuest && (
+          <div className="mb-5 flex justify-end">
+            <Badge tone="accent">
+              <Icon name="eye" size={12} /> Guest Demo Mode
+            </Badge>
+          </div>
+        )}
+        {children}
+      </main>
+
+      {/* EcoBrew-style Editorial Footer */}
+      <Footer />
     </div>
   );
 }

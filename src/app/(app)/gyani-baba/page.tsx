@@ -135,13 +135,13 @@ export default function GyaniBabaPage() {
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-strong text-white shadow-sm">
-              <Icon name="bot" size={20} />
-              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-positive ring-2 ring-surface" />
+            <span className="relative grid h-10 w-10 place-items-center rounded-full bg-leaf-deep text-white shadow-soft">
+              <Icon name="bot" size={19} />
+              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-kraft" />
             </span>
             <div>
-              <p className="font-bold text-ink">Gyani Baba</p>
-              <p className="text-xs text-inksoft">AI study copilot · Online</p>
+              <p className="font-display font-semibold text-ink">Gyani Baba</p>
+              <p className="text-xs text-moss">Study partner · Online</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -157,10 +157,10 @@ export default function GyaniBabaPage() {
             <div key={i} className={cx("sv-pop flex", m.role === "user" ? "justify-end" : "justify-start")}>
               <div
                 className={cx(
-                  "max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-sm",
+                  "max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-xs",
                   m.role === "user"
-                    ? "bg-gradient-to-br from-brand to-brand-strong text-white rounded-br-sm"
-                    : "bg-surface2/90 text-ink border border-line rounded-bl-sm backdrop-blur-md"
+                    ? "bg-leaf-deep text-white rounded-br-sm"
+                    : "glass text-ink rounded-bl-sm"
                 )}
               >
                 <p className="whitespace-pre-wrap">{m.content}</p>
@@ -180,13 +180,13 @@ export default function GyaniBabaPage() {
           ))}
           {busy && (
             <div className="sv-pop flex justify-start">
-              <div className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface2/90 px-4 py-3 backdrop-blur-md">
+              <div className="glass flex items-center gap-2.5 rounded-2xl px-4 py-3">
                 <span className="flex items-center gap-1">
-                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-brand" />
-                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-brand [animation-delay:0.2s]" />
-                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-positive [animation-delay:0.4s]" />
+                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-leaf-deep" />
+                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-leaf-deep [animation-delay:0.2s]" />
+                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-tea [animation-delay:0.4s]" />
                 </span>
-                <span className="text-sm text-inksoft">Gyani Baba is thinking…</span>
+                <span className="text-sm text-moss">Gyani Baba is thinking…</span>
               </div>
             </div>
           )}

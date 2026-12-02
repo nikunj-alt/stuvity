@@ -6,38 +6,33 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { getAuthRedirectUrl, isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon, type IconName } from "@/components/icons";
-import { Button, Card, Badge, Input, Alert, Skeleton } from "@/components/ui";
+import { Button, Card, Input, Alert, Skeleton } from "@/components/ui";
 import { APP_EMAIL } from "@/lib/constants";
 
 const PILLARS: ReadonlyArray<{
   title: string;
   desc: string;
   icon: IconName;
-  tone: string;
 }> = [
   {
     title: "Gyani Baba AI",
-    desc: "5 adaptive study modes in English & Hindi",
+    desc: "Adaptive explanations across 5 modes in English & Hindi.",
     icon: "bot",
-    tone: "from-brand to-brand-soft",
   },
   {
     title: "Punctual Pandit",
-    desc: "Zero-overlap weekly timetable generator",
+    desc: "Calm, conflict-free weekly timetable built around your hours.",
     icon: "calendar",
-    tone: "from-positive to-positive-strong",
   },
   {
     title: "Padhaku Corner",
-    desc: "Curated notes, worksheets & sample papers",
+    desc: "Curated chapter notes, worksheets & sample papers.",
     icon: "library",
-    tone: "from-accent to-brand",
   },
   {
     title: "Chillama Zone",
-    desc: "Mindful entertainment breaks when you recharge",
+    desc: "Mindful breaks when it is time to step away and recharge.",
     icon: "gamepad",
-    tone: "from-brand-soft to-accent",
   },
 ];
 
@@ -45,19 +40,19 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="w-full max-w-5xl grid gap-8 lg:grid-cols-12 items-center">
-          <div className="hidden lg:block lg:col-span-6 space-y-4">
-            <Skeleton className="h-8 w-44" />
-            <Skeleton className="h-24 w-full" />
+        <div className="grid w-full max-w-5xl items-center gap-8 lg:grid-cols-12">
+          <div className="hidden space-y-4 lg:col-span-6 lg:block">
+            <Skeleton className="h-7 w-44" />
+            <Skeleton className="h-28 w-full" />
             <div className="grid grid-cols-2 gap-3">
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
+              <Skeleton className="h-28" />
+              <Skeleton className="h-28" />
+              <Skeleton className="h-28" />
+              <Skeleton className="h-28" />
             </div>
           </div>
           <div className="lg:col-span-6">
-            <Skeleton className="h-[520px] w-full max-w-md mx-auto rounded-2xl" />
+            <Skeleton className="mx-auto h-[500px] w-full max-w-md rounded-3xl" />
           </div>
         </div>
       }
@@ -87,7 +82,7 @@ function LoginContent() {
   if (loading || user) {
     return (
       <div className="w-full max-w-md">
-        <Skeleton className="h-[460px] w-full rounded-2xl" />
+        <Skeleton className="h-[460px] w-full rounded-3xl" />
       </div>
     );
   }
@@ -136,23 +131,31 @@ function LoginContent() {
   }
 
   return (
-    <div className="grid w-full max-w-5xl items-center gap-10 lg:grid-cols-12">
-      {/* Product showcase rail (desktop) */}
+    <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-12">
+      {/* Left editorial showcase (EcoBrew split-hero tone) */}
       <div className="hidden space-y-6 lg:col-span-6 lg:block">
-        <Badge tone="brand" className="px-3 py-1">
-          <Icon name="sparkles" size={13} />
-          Built for Classes 8–12
-        </Badge>
-        <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-ink">
-          Your AI-powered{" "}
-          <span className="bg-gradient-to-r from-brand via-brand-soft to-positive bg-clip-text text-transparent">
-            study co-pilot
-          </span>{" "}
-          for sharper focus.
-        </h1>
-        <p className="max-w-lg text-base leading-relaxed text-inksoft">
-          Master tough concepts with Gyani Baba, automate non-overlapping timetables with Punctual
-          Pandit, and download curated notes in seconds.
+        <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-tea">
+          <span className="h-px w-10 bg-tea/55" />
+          Classes 8–12 · India
+        </p>
+
+        <div className="space-y-1">
+          <h1 className="font-display text-5xl font-bold tracking-tight text-leaf-deep dark:text-ink leading-none">
+            STUDY
+          </h1>
+          <div className="flex flex-wrap items-baseline gap-3">
+            <span className="font-serif text-5xl italic font-normal text-tea leading-none">
+              SMARTER
+            </span>
+            <span className="font-display text-xl font-light text-moss">
+              with <strong className="font-semibold text-ink">StuVity</strong>
+            </span>
+          </div>
+        </div>
+
+        <p className="max-w-lg text-base leading-relaxed text-moss">
+          An unhurried, deeply focused study workspace — pairing a personal AI tutor with a
+          conflict-free timetable and curated board notes.
         </p>
 
         <div className="grid grid-cols-2 gap-3.5 pt-2">
@@ -163,29 +166,29 @@ function LoginContent() {
               style={{ "--stagger-index": idx } as React.CSSProperties}
               className="sv-stagger p-4"
             >
-              <span
-                className={`inline-grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${p.tone} text-white shadow-sm`}
-              >
+              <span className="inline-grid h-9 w-9 place-items-center rounded-xl bg-leaf-deep/10 text-leaf-deep">
                 <Icon name={p.icon} size={18} />
               </span>
-              <p className="mt-2.5 text-sm font-bold text-ink">{p.title}</p>
+              <p className="mt-2.5 font-display text-sm font-semibold text-ink">{p.title}</p>
               <p className="mt-0.5 text-xs leading-relaxed text-inksoft">{p.desc}</p>
             </Card>
           ))}
         </div>
       </div>
 
-      {/* Sign-in card */}
+      {/* Right Sign-In Card */}
       <div className="mx-auto w-full max-w-md lg:col-span-6">
-        <Card className="sv-pop p-7">
-          <div className="mb-6 flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-ink">Welcome back</h2>
-              <p className="mt-1 text-sm text-inksoft">Sign in to continue your study streak.</p>
-            </div>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-faint text-brand dark:text-brand-soft">
-              <Icon name="sparkles" size={19} />
-            </span>
+        <Card glass className="sv-pop rounded-3xl p-7 sm:p-8">
+          <div className="mb-6">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-tea">
+              Welcome back
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-semibold text-ink">
+              Sign in to your desk
+            </h2>
+            <p className="mt-1 text-sm text-moss">
+              Pick up your study streak right where you left off.
+            </p>
           </div>
 
           {(error || callbackError) && (
@@ -216,12 +219,12 @@ function LoginContent() {
             <div className="flex justify-end">
               <Link
                 href="/forgot-password"
-                className="text-sm font-medium text-brand hover:underline dark:text-brand-soft"
+                className="text-xs font-medium text-leaf-deep hover:text-tea hover:underline"
               >
                 Forgot password?
               </Link>
             </div>
-            <Button type="submit" variant="gradient" className="w-full" size="lg" loading={busy}>
+            <Button type="submit" className="w-full" size="lg" loading={busy}>
               Sign in
             </Button>
           </form>
@@ -246,26 +249,23 @@ function LoginContent() {
             Continue with Google
           </Button>
 
-          <div className="mt-5 rounded-xl border border-dashed border-line bg-surface2/60 p-3.5 text-center">
-            <p className="text-sm font-semibold text-ink">Just exploring?</p>
-            <Button variant="accent" className="mt-2 w-full" size="md" onClick={handleGuest}>
+          <div className="mt-5 rounded-2xl border border-dashed border-leaf-deep/25 bg-kraft/70 dark:bg-kraft-dark/40 p-4 text-center">
+            <p className="text-xs font-semibold text-ink">Want to try without signing up?</p>
+            <Button variant="accent" className="mt-2.5 w-full" size="sm" onClick={handleGuest}>
               Explore as Guest Demo
             </Button>
-            <p className="mt-2 text-xs text-inksoft">
-              Try everything, including real AI answers, without an account.
-            </p>
           </div>
         </Card>
 
         <p className="mt-5 text-center text-sm text-inksoft">
           New to StuVity?{" "}
-          <Link href="/register" className="font-semibold text-brand hover:underline dark:text-brand-soft">
+          <Link href="/register" className="font-semibold text-leaf-deep hover:underline">
             Create an account
           </Link>
         </p>
-        <p className="mt-2 text-center text-xs text-inksoft">
+        <p className="mt-1.5 text-center text-xs text-inksoft">
           Need help?{" "}
-          <a href={`mailto:${APP_EMAIL}`} className="font-medium text-brand hover:underline dark:text-brand-soft">
+          <a href={`mailto:${APP_EMAIL}`} className="font-medium text-leaf-deep hover:underline">
             {APP_EMAIL}
           </a>
         </p>

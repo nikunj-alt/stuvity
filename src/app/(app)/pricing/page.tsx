@@ -169,18 +169,19 @@ export default function PricingPage() {
             <Card
               key={plan.id}
               glow
+              glass={plan.id === "pro"}
               style={{ "--stagger-index": idx } as React.CSSProperties}
               className={cx(
                 "sv-stagger flex flex-col p-7",
-                plan.id === "pro" && "gradient-border shadow-clay-lg"
+                plan.id === "pro" && "border-tea/45 shadow-natural"
               )}
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="font-display text-xl font-extrabold text-ink">{plan.name}</h2>
-                  <p className="mt-1 text-sm text-inksoft">{plan.tagline}</p>
+                  <h2 className="font-display text-2xl font-medium text-ink">{plan.name}</h2>
+                  <p className="mt-1 text-sm text-moss">{plan.tagline}</p>
                 </div>
-                {plan.id === "pro" && <Badge tone="brand">Popular</Badge>}
+                {plan.id === "pro" && <Badge tone="accent">Popular</Badge>}
                 {isCurrent && <Badge tone="positive">Current</Badge>}
               </div>
 

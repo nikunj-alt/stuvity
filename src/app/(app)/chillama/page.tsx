@@ -1,42 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { Card } from "@/components/ui";
+import { Card, SectionTitle } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { MOVIES_URL, ANIME_URL } from "@/lib/constants";
 
 const ZONES = [
   {
     title: "Movies",
-    desc: "Stream films and series to unwind.",
+    desc: "Stream films and documentaries to step back and reset.",
     url: MOVIES_URL,
     icon: "film",
-    tone: "from-brand to-brand-strong",
-    fg: "text-white",
-    label: "external",
+    accent: "bg-leaf-deep/12 text-leaf-deep",
   },
   {
     title: "Anime",
-    desc: "Binge your favourite anime series.",
+    desc: "Unwind with your favourite episodes between study blocks.",
     url: ANIME_URL,
     icon: "tv",
-    tone: "from-secondary to-accent",
-    fg: "text-slate-950",
-    label: "external",
+    accent: "bg-tea/15 text-tea",
   },
 ] as const;
 
 export default function ChillamaPage() {
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col items-center text-center">
-        <span className="sv-float mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand via-brand-soft to-accent text-white shadow-clay">
-          <Icon name="gamepad" size={28} />
-        </span>
-        <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Chillama</h1>
-        <p className="mt-2 max-w-md text-sm text-inksoft">
-          Your break zone. Step away from study, recharge, and come back stronger.
-        </p>
+    <div className="space-y-10">
+      <div className="max-w-2xl">
+        <SectionTitle
+          eyebrow="Break Lounge"
+          title="Chillama"
+          subtitle="Step away from your desk for a mindful break, recharge, and come back with clear focus."
+        />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
@@ -47,21 +41,20 @@ export default function ChillamaPage() {
             target="_blank"
             rel="noreferrer"
             style={{ "--stagger-index": idx } as React.CSSProperties}
-            className="sv-stagger group block"
+            className="sv-stagger group block cursor-pointer"
           >
-            <Card glow className="relative overflow-hidden p-6 transition-all duration-300 hover:scale-[1.02] hover:border-brand/50">
-              <div className={`sv-aurora-1 absolute -right-10 -top-10 h-44 w-44 rounded-full bg-gradient-to-br ${z.tone} opacity-35 blur-2xl transition-opacity group-hover:opacity-55`} />
-              <div className="relative flex items-start justify-between">
-                <span className={`sv-float grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${z.tone} ${z.fg} shadow-lg shadow-brand/30`}>
-                  <Icon name={z.icon} size={26} />
+            <Card glow className="relative overflow-hidden p-7">
+              <div className="flex items-start justify-between">
+                <span className={`grid h-12 w-12 place-items-center rounded-2xl ${z.accent}`}>
+                  <Icon name={z.icon} size={24} />
                 </span>
-                <span className="rounded-full border border-brand/25 bg-brand-faint px-3 py-1 text-xs font-semibold text-brand dark:text-brand-soft">
+                <span className="rounded-full border border-line bg-kraft px-3 py-1 text-xs font-medium text-inksoft">
                   External ↗
                 </span>
               </div>
-              <h2 className="relative mt-5 text-xl font-extrabold text-ink">{z.title}</h2>
-              <p className="relative mt-1 text-sm text-inksoft">{z.desc}</p>
-              <p className="relative mt-4 text-sm font-semibold text-brand transition-transform group-hover:translate-x-1">
+              <h2 className="mt-6 font-display text-2xl font-medium text-ink">{z.title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-moss">{z.desc}</p>
+              <p className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-leaf-deep transition-transform group-hover:translate-x-1">
                 Open {z.title} →
               </p>
             </Card>
@@ -70,27 +63,27 @@ export default function ChillamaPage() {
       </div>
 
       <div className="grid gap-4 text-center sm:grid-cols-3">
-        <Card glow className="sv-stagger p-5" style={{ "--stagger-index": 2 } as React.CSSProperties}>
-          <Icon name="shield" size={22} className="mx-auto text-positive" />
-          <p className="mt-2 text-sm text-inksoft">Sites open in new tabs</p>
+        <Card className="sv-stagger p-5" style={{ "--stagger-index": 2 } as React.CSSProperties}>
+          <Icon name="shield" size={20} className="mx-auto text-leaf-deep" />
+          <p className="mt-2 text-sm text-moss">Opens safely in a new tab</p>
         </Card>
-        <Card glow className="sv-stagger p-5" style={{ "--stagger-index": 3 } as React.CSSProperties}>
-          <Icon name="clock" size={22} className="mx-auto text-accent" />
-          <p className="mt-2 text-sm text-inksoft">Take a mindful break</p>
+        <Card className="sv-stagger p-5" style={{ "--stagger-index": 3 } as React.CSSProperties}>
+          <Icon name="clock" size={20} className="mx-auto text-tea" />
+          <p className="mt-2 text-sm text-moss">Keep breaks intentional</p>
         </Card>
-        <Card glow className="sv-stagger p-5" style={{ "--stagger-index": 4 } as React.CSSProperties}>
-          <Icon name="rocket" size={22} className="mx-auto text-brand" />
-          <p className="mt-2 text-sm text-inksoft">Return to study anytime</p>
+        <Card className="sv-stagger p-5" style={{ "--stagger-index": 4 } as React.CSSProperties}>
+          <Icon name="rocket" size={20} className="mx-auto text-leaf-deep" />
+          <p className="mt-2 text-sm text-moss">Return to your timetable anytime</p>
         </Card>
       </div>
 
-      <div className="text-center">
+      <div>
         <Link
           href="/home"
-          className="sv-shimmer-hover sv-gradient-flow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand via-brand-soft to-positive px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition-transform hover:scale-105"
+          className="inline-flex items-center gap-2 rounded-full bg-leaf-deep px-6 py-3 text-sm font-medium text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-sprout-dark hover:shadow-natural"
         >
           <Icon name="home" size={16} />
-          Back to study
+          Back to study studio
         </Link>
       </div>
     </div>

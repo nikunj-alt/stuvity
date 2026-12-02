@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type ThemeId = "midnight" | "daylight" | "emerald" | "sunset";
+export type ThemeId = "oat" | "forest" | "sand";
 
 export interface ThemeMeta {
   id: ThemeId;
@@ -21,42 +21,36 @@ export interface ThemeMeta {
 
 export const THEME_OPTIONS: readonly ThemeMeta[] = [
   {
-    id: "midnight",
-    label: "Cosmic Violet",
-    tagline: "Obsidian & neon violet",
-    isDark: true,
-    swatches: ["#0b0a17", "#8b5cf6", "#34d399"],
-  },
-  {
-    id: "daylight",
-    label: "Aurora Day",
-    tagline: "Crisp glass & indigo",
+    id: "oat",
+    label: "Sage Oat",
+    tagline: "Calm cream, deep green & gold",
     isDark: false,
-    swatches: ["#f5f4fb", "#5b3df5", "#10b981"],
+    swatches: ["#EDF1EC", "#176B52", "#C99730"],
   },
   {
-    id: "emerald",
-    label: "Cyber Jade",
-    tagline: "Deep slate & cyan-mint",
+    id: "forest",
+    label: "Forest Night",
+    tagline: "Deep botanical dark & sage",
     isDark: true,
-    swatches: ["#061312", "#10b981", "#22d3ee"],
+    swatches: ["#0d1712", "#2ea882", "#DCAD55"],
   },
   {
-    id: "sunset",
-    label: "Warm Dusk",
-    tagline: "Cream, coral & plum",
+    id: "sand",
+    label: "Warm Linen",
+    tagline: "Warm paper, moss & amber",
     isDark: false,
-    swatches: ["#fdf6f0", "#7c3aed", "#f97316"],
+    swatches: ["#F5F1E8", "#1E7A5F", "#B88424"],
   },
 ] as const;
 
-const KEY = "stuvity_theme";
+const KEY = "stuvity_theme_v2";
 const THEME_IDS = new Set<ThemeId>(THEME_OPTIONS.map((t) => t.id));
 
 function normalizeStoredTheme(raw: string | null): ThemeId | null {
   if (!raw) return null;
-  if (raw === "dark") return "midnight";
-  if (raw === "light") return "daylight";
+  if (raw === "dark" || raw === "midnight" || raw === "emerald") return "forest";
+  if (raw === "light" || raw === "daylight") return "oat";
+  if (raw === "sunset") return "sand";
   return THEME_IDS.has(raw as ThemeId) ? (raw as ThemeId) : null;
 }
 
@@ -69,8 +63,8 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "midnight",
-  isDark: true,
+  theme: "oat",
+  isDark: false,
   setTheme: () => {},
   toggle: () => {},
   cycleTheme: () => {},
@@ -78,17 +72,12 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(() => {
-    if (typeof window === "undefined") return "midnight";
+    if (typeof window === "undefined") return "oat";
     let stored: string | null = null;
     try {
       stored = localStorage.getItem(KEY);
     } catch {}
-    const parsed = normalizeStoredTheme(stored);
-    if (parsed) return parsed;
-    const prefersLight =
-      window.matchMedia &&
-      window.matchMedia("(prefers-color-scheme: light)").matches;
-    return prefersLight ? "daylight" : "midnight";
+    return normalizeStoredTheme(stored) ?? "oat";
   });
 
   const currentMeta =
@@ -111,7 +100,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(() => {
     setThemeState((t) => {
       const dark = THEME_OPTIONS.find((x) => x.id === t)?.isDark ?? false;
-      return dark ? "daylight" : "midnight";
+      return dark ? "oat" : "forest";
     });
   }, []);
 

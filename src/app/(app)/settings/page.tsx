@@ -202,10 +202,10 @@ function PreferencesTab() {
                 type="button"
                 onClick={() => setTheme(opt.id)}
                 className={cx(
-                  "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5",
+                  "flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5",
                   active
-                    ? "border-brand bg-brand-faint ring-2 ring-brand/25 shadow-clay"
-                    : "border-line bg-surface2/60 hover:border-brand/40"
+                    ? "border-leaf-deep bg-leaf-deep/10 ring-1 ring-leaf-deep/30 shadow-soft"
+                    : "border-line bg-kraft/70 dark:bg-kraft/50 hover:border-tea/50"
                 )}
               >
                 <span className="flex -space-x-1.5">

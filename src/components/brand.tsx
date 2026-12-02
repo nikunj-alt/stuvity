@@ -1,52 +1,65 @@
+import Image from "next/image";
 import { APP_TAGLINE } from "@/lib/constants";
 import { cx } from "@/lib/cx";
 
-export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
+export function Brand({
+  size = "md",
+  showTagline = false,
+  className,
+}: {
+  size?: "sm" | "md" | "lg";
+  showTagline?: boolean;
+  className?: string;
+}) {
   const sizes = {
     sm: "text-lg",
     md: "text-2xl",
     lg: "text-3xl",
   };
 
-  // Import the logo
-  const logoSrc = "/logo.png";
+  const boxSizes = {
+    sm: "h-9 w-9",
+    md: "h-11 w-11",
+    lg: "h-14 w-14",
+  };
 
   return (
     <div className={cx("flex items-center gap-2.5 select-none", className)}>
-      <span
+      <div
         className={cx(
-          "grid place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-strong text-white font-black shadow-clay clay-inset ring-1 ring-white/20",
-          "drop-shadow-[0_2px_6px_rgba(75,47,143,0.35)]",
-          size === "sm" && "h-8 w-8 text-sm",
-          size === "md" && "h-10 w-10 text-lg",
-          size === "lg" && "h-12 w-12 text-xl"
+          "relative aspect-square shrink-0 overflow-hidden rounded-full bg-white ring-2 ring-leaf-deep/25 shadow-soft",
+          boxSizes[size]
         )}
       >
-        <img
-          src={logoSrc}
+        <Image
+          src="/logo.png"
           alt="StuVity Logo"
-          className={cx(
-            "h-8 w-8 sm:h-6 sm:w-6 md:h-8 md:w-8 lg:h-10 lg:w-10",
-            "object-contain",
-            "rounded-full"
-          )}
+          fill
+          sizes="64px"
+          priority
+          className="object-cover object-center scale-[1.08]"
         />
-      </span>
+      </div>
       <div className="leading-tight">
-        <p className={cx("font-extrabold tracking-tight text-ink", sizes[size])}>
-          Stu
-          <span className="bg-gradient-to-r from-brand via-brand-soft to-positive bg-clip-text text-transparent drop-shadow-[0_1px_8px_rgba(16,185,129,0.25)]">
-            Vity
-          </span>
-        </p>
-        <p
-          className={cx(
-            "font-medium uppercase tracking-[0.18em] text-inksoft",
-            size === "sm" ? "text-[9px]" : "text-[10px]"
-          )}
-        >
-          {APP_TAGLINE}
-        </p>
+        <div className="flex items-center gap-1.5">
+          <p className={cx("font-display font-bold tracking-tight text-ink", sizes[size])}>
+            StuVity
+          </p>
+          <span
+            className="h-2 w-2 rounded-full bg-leaf-deep animate-pulse"
+            title="Online"
+          />
+        </div>
+        {showTagline && (
+          <p
+            className={cx(
+              "font-medium uppercase tracking-[0.2em] text-tea",
+              size === "sm" ? "text-[9px]" : "text-[10px]"
+            )}
+          >
+            {APP_TAGLINE}
+          </p>
+        )}
       </div>
     </div>
   );
