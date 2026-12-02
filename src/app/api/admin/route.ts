@@ -21,6 +21,9 @@ import { createClient } from "@/lib/supabase/server";
  */
 export async function POST(req: Request) {
   const supabase = await createClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Database not configured" }, { status: 503 });
+  }
 
   const {
     data: { user },

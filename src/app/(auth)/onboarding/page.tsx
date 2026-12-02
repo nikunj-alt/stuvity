@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Select, Spinner } from "@/components/ui";
 import { SUBJECTS_BY_CLASS } from "@/lib/constants";
@@ -31,17 +31,18 @@ export default function OnboardingPage() {
     return SUBJECTS_BY_CLASS.core;
   }, [cls, stream]);
 
-  if (loading) {
+  useEffect(() => {
+    if (!loading && (isGuest || !user)) {
+      router.replace("/home");
+    }
+  }, [loading, isGuest, user, router]);
+
+  if (loading || isGuest || !user) {
     return (
       <div className="grid place-items-center py-24">
         <Spinner />
       </div>
     );
-  }
-
-  if (isGuest || !user) {
-    router.replace("/home");
-    return null;
   }
 
   function toggleSubject(s: string) {
@@ -53,15 +54,17 @@ export default function OnboardingPage() {
   async function finish() {
     if (!user) return;
     setBusy(true);
-    const prefs = {
-      subjects: subjectPool.filter((s) => subjects.includes(s)),
-      goal,
-    };
-    await supabase
-      .from("profiles")
-      .update({ daily_study_time: Number(dailyTime), study_preferences: prefs })
-      .eq("id", user.id);
-    await refreshProfile();
+    if (isSupabaseConfigured) {
+      const prefs = {
+        subjects: subjectPool.filter((s) => subjects.includes(s)),
+        goal,
+      };
+      await supabase
+        .from("profiles")
+        .update({ daily_study_time: Number(dailyTime), study_preferences: prefs })
+        .eq("id", user.id);
+      await refreshProfile();
+    }
     setBusy(false);
     router.replace("/home");
   }

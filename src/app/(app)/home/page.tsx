@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
 import { Button, Card, SectionTitle, Spinner, cx } from "@/components/ui";
@@ -43,57 +43,62 @@ export default function HomePage() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
   const [telegramOpen, setTelegramOpen] = useState(false);
 
   const today = new Date();
   const todayKey = today.toISOString().slice(0, 10);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
     let ignore = false;
     (async () => {
-      // Quote
-      const { data: quotes } = await supabase
-        .from("daily_quotes")
-        .select("*")
-        .eq("active", true)
-        .limit(60);
-      if (ignore) return;
-      if (quotes?.length) {
-        const dayIndex = Math.floor(Date.now() / 86400000);
-        setQuote(quotes[dayIndex % quotes.length]);
-      }
-
-      // Library (latest)
-      const { data: res } = await supabase
-        .from("resources")
-        .select("*")
-        .eq("published", true)
-        .order("created_at", { ascending: false })
-        .limit(4);
-      if (ignore) return;
-      setResources(res ?? []);
-
-      // Personal data (only when authenticated)
-      if (user) {
-        const { data: sess } = await supabase
-          .from("study_sessions")
+      try {
+        // Quote
+        const { data: quotes } = await supabase
+          .from("daily_quotes")
           .select("*")
-          .eq("session_date", todayKey)
-          .order("start_time", { ascending: true });
+          .eq("active", true)
+          .limit(60);
         if (ignore) return;
-        setSessions(sess ?? []);
+        if (quotes?.length) {
+          const dayIndex = Math.floor(Date.now() / 86400000);
+          setQuote(quotes[dayIndex % quotes.length]);
+        }
 
-        const { data: prog } = await supabase
-          .from("study_progress")
+        // Library (latest)
+        const { data: res } = await supabase
+          .from("resources")
           .select("*")
-          .eq("user_id", user.id)
-          .eq("progress_date", todayKey)
-          .maybeSingle();
+          .eq("published", true)
+          .order("created_at", { ascending: false })
+          .limit(4);
         if (ignore) return;
-        setProgress(prog ?? null);
+        setResources(res ?? []);
+
+        // Personal data (only when authenticated)
+        if (user) {
+          const { data: sess } = await supabase
+            .from("study_sessions")
+            .select("*")
+            .eq("session_date", todayKey)
+            .order("start_time", { ascending: true });
+          if (ignore) return;
+          setSessions(sess ?? []);
+
+          const { data: prog } = await supabase
+            .from("study_progress")
+            .select("*")
+            .eq("user_id", user.id)
+            .eq("progress_date", todayKey)
+            .maybeSingle();
+          if (ignore) return;
+          setProgress(prog ?? null);
+        }
+      } finally {
+        if (!ignore) setLoading(false);
       }
-      setLoading(false);
     })();
     return () => {
       ignore = true;

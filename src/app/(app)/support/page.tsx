@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Input, Select, Textarea, Alert } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -38,6 +38,10 @@ export default function SupportPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!validate()) return;
+    if (!isSupabaseConfigured) {
+      setErrors({ form: `Support database is not configured yet. Please email us directly at ${APP_EMAIL}.` });
+      return;
+    }
     setBusy(true);
 
     const { error } = await supabase.from("support_requests").insert({

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { Button, Card, Input, Select, Alert } from "@/components/ui";
 import { CLASSES, STREAMS, PREFERRED_LANGUAGES, APP_EMAIL } from "@/lib/constants";
 
@@ -32,6 +32,10 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
 
+    if (!isSupabaseConfigured) {
+      setError("Account registration is not configured yet. Please try Guest Demo from the sign-in page.");
+      return;
+    }
     if (!form.full_name.trim() || !form.email.trim() || !form.password) {
       setError("Please fill in name, email and password.");
       return;

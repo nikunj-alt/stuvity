@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
 import { Button, Card, Select, Spinner, Alert, cx } from "@/components/ui";
-import { SUBJECTS_BY_CLASS, LEARNING_MODES, PREFERRED_LANGUAGES } from "@/lib/constants";
-import { APP_EMAIL } from "@/lib/constants";
+import { SUBJECTS_BY_CLASS, LEARNING_MODES, PREFERRED_LANGUAGES, APP_EMAIL } from "@/lib/constants";
+import { guestId } from "@/lib/guest";
 
 interface Msg {
   role: "user" | "assistant";
@@ -74,6 +74,7 @@ export default function GyaniBabaPage() {
             stream,
             language: selectedLang,
             mode: selectedMode,
+            guestId: isGuest ? guestId() : undefined,
           }),
         });
 
@@ -106,7 +107,7 @@ export default function GyaniBabaPage() {
         setBusy(false);
       }
     },
-    [input, busy, messages, selectedSubject, cls, stream, selectedLang, selectedMode]
+    [input, busy, messages, selectedSubject, cls, stream, selectedLang, selectedMode, isGuest]
   );
 
   function copy(text: string) {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
 import { Button, Card, Input, Select, Alert, Spinner, cx } from "@/components/ui";
@@ -33,7 +33,7 @@ export default function PanditPage() {
   const router = useRouter();
   const week = useMemo(() => nextWeekDates(), []);
   const [sessions, setSessions] = useState<Session[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(isSupabaseConfigured && user));
   const [error, setError] = useState<string | null>(null);
 
   // Form state
@@ -59,7 +59,10 @@ export default function PanditPage() {
       : SUBJECTS_BY_CLASS.core;
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user || !isSupabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     const { data } = await supabase
       .from("study_sessions")
       .select("*")
@@ -73,20 +76,23 @@ export default function PanditPage() {
   }, [user, week]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !isSupabaseConfigured) return;
     let ignore = false;
     (async () => {
-      const { data } = await supabase
-        .from("study_sessions")
-        .select("*")
-        .eq("user_id", user.id)
-        .gte("session_date", week[0].key)
-        .lte("session_date", week[6].key)
-        .order("session_date", { ascending: true })
-        .order("start_time", { ascending: true });
-      if (ignore) return;
-      setSessions(data ?? []);
-      setLoading(false);
+      try {
+        const { data } = await supabase
+          .from("study_sessions")
+          .select("*")
+          .eq("user_id", user.id)
+          .gte("session_date", week[0].key)
+          .lte("session_date", week[6].key)
+          .order("session_date", { ascending: true })
+          .order("start_time", { ascending: true });
+        if (ignore) return;
+        setSessions(data ?? []);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
     })();
     return () => {
       ignore = true;

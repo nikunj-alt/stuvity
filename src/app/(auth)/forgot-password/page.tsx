@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { Button, Card, Input, Alert } from "@/components/ui";
 import { APP_EMAIL } from "@/lib/constants";
 
@@ -15,10 +15,15 @@ export default function ForgotPasswordPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
+    if (!isSupabaseConfigured) {
+      setState("error");
+      setMessage("Password reset is not available until Supabase is configured.");
+      return;
+    }
     setBusy(true);
     setState("idle");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || ""}/settings?tab=password`,
+      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/settings?tab=password`,
     });
     setBusy(false);
     if (error) {

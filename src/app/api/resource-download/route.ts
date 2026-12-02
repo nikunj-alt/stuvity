@@ -7,6 +7,9 @@ export async function GET(req: Request) {
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
   const supabase = await createClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Database not configured" }, { status: 503 });
+  }
   const { data: user } = await supabase.auth.getUser();
   if (!user.user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 

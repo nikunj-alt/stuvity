@@ -9,6 +9,7 @@ const FREE = { monthly: 0, yearly: 0 };
 // Public BAT: current active subscription state.
 export async function GET() {
   const supabase = await createClient();
+  if (!supabase) return NextResponse.json({ sub: null }, { status: 200 });
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -40,6 +41,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const supabase = await createClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Database not configured" }, { status: 503 });
+  }
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { Icon } from "@/components/icons";
 import { Button, Card, Input, Select, Badge, Spinner } from "@/components/ui";
 import { CLASSES, RESOURCE_TYPES, RESOURCE_TYPE_LABELS, SUBJECTS_BY_CLASS } from "@/lib/constants";
@@ -11,7 +11,7 @@ type Resource = Database["stuvity"]["Tables"]["resources"]["Row"];
 
 export default function PadhakuCornerPage() {
   const [resources, setResources] = useState<Resource[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
@@ -20,18 +20,23 @@ export default function PadhakuCornerPage() {
   const [preview, setPreview] = useState<Resource | null>(null);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
     let ignore = false;
     (async () => {
-      let q = supabase.from("resources").select("*").eq("published", true);
-      if (classFilter) q = q.eq("class_level", Number(classFilter));
-      if (subjectFilter) q = q.eq("subject", subjectFilter);
-      if (typeFilter) q = q.eq("resource_type", typeFilter);
-      if (search) q = q.ilike("title", `%${search}%`);
-      q = q.order("created_at", { ascending: false });
-      const { data } = await q;
-      if (ignore) return;
-      setResources(data ?? []);
-      setLoading(false);
+      try {
+        let q = supabase.from("resources").select("*").eq("published", true);
+        if (classFilter) q = q.eq("class_level", Number(classFilter));
+        if (subjectFilter) q = q.eq("subject", subjectFilter);
+        if (typeFilter) q = q.eq("resource_type", typeFilter);
+        if (search) q = q.ilike("title", `%${search}%`);
+        q = q.order("created_at", { ascending: false });
+        const { data } = await q;
+        if (ignore) return;
+        setResources(data ?? []);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
     })();
     return () => {
       ignore = true;

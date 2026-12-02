@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Input, Alert, Spinner } from "@/components/ui";
 import { APP_EMAIL } from "@/lib/constants";
@@ -17,7 +17,13 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [oauthBusy, setOauthBusy] = useState(false);
 
-  if (loading) {
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace("/home");
+    }
+  }, [loading, user, router]);
+
+  if (loading || user) {
     return (
       <div className="grid place-items-center py-20">
         <Spinner />
@@ -25,15 +31,13 @@ export default function LoginPage() {
     );
   }
 
-  if (user) {
-    // Already logged in -> dashboard
-    router.replace("/home");
-    return null;
-  }
-
   async function handleEmailLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!isSupabaseConfigured) {
+      setError("Authentication is not configured yet. Continue with Guest Demo below.");
+      return;
+    }
     if (!email || !password) {
       setError("Please enter your email and password.");
       return;
@@ -50,11 +54,15 @@ export default function LoginPage() {
 
   async function handleGoogle() {
     setError(null);
+    if (!isSupabaseConfigured) {
+      setError("Google sign-in is not configured yet. Continue with Guest Demo below.");
+      return;
+    }
     setOauthBusy(true);
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || ""}/home`,
+        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/home`,
       },
     });
     setOauthBusy(false);

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Badge, Spinner, Alert, cx } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -24,7 +24,7 @@ export default function PricingPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!user) {
+    if (!user || !isSupabaseConfigured) {
       await Promise.resolve();
       setSubLoading(false);
       return;
@@ -45,21 +45,24 @@ export default function PricingPage() {
   useEffect(() => {
     let ignore = false;
     (async () => {
-      if (user) {
-        const res = await fetch("/api/subscription");
-        const data = await res.json().catch(() => ({}));
-        if (ignore) return;
-        setSub(data.sub ?? null);
-        const { data: ev } = await supabase
-          .from("subscription_events")
-          .select("*")
-          .eq("user_id", user.id)
-          .order("occurred_at", { ascending: false })
-          .limit(10);
-        if (ignore) return;
-        setEvents(ev ?? []);
+      try {
+        if (user && isSupabaseConfigured) {
+          const res = await fetch("/api/subscription");
+          const data = await res.json().catch(() => ({}));
+          if (ignore) return;
+          setSub(data.sub ?? null);
+          const { data: ev } = await supabase
+            .from("subscription_events")
+            .select("*")
+            .eq("user_id", user.id)
+            .order("occurred_at", { ascending: false })
+            .limit(10);
+          if (ignore) return;
+          setEvents(ev ?? []);
+        }
+      } finally {
+        if (!ignore) setSubLoading(false);
       }
-      setSubLoading(false);
     })();
     return () => {
       ignore = true;

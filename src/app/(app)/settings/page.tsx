@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
-import { Button, Card, Input, Alert, cx } from "@/components/ui";
+import { Button, Card, Input, Alert, Spinner, cx } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { APP_EMAIL } from "@/lib/constants";
 
@@ -15,6 +15,20 @@ const TABS = [
 ] as const;
 
 export default function SettingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid place-items-center py-24">
+          <Spinner />
+        </div>
+      }
+    >
+      <SettingsContent />
+    </Suspense>
+  );
+}
+
+function SettingsContent() {
   const params = useSearchParams();
   const [tab, setTab] = useState<string>(params.get("tab") || "account");
 
@@ -90,6 +104,10 @@ function PasswordTab() {
   async function change() {
     setError(null);
     setNotice(null);
+    if (!isSupabaseConfigured) {
+      setError("Authentication is not configured yet.");
+      return;
+    }
     if (pw.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
@@ -145,10 +163,20 @@ function PreferencesTab() {
   const { profile, refreshProfile } = useAuth();
   const [dailyTime, setDailyTime] = useState(String(profile?.daily_study_time || 60));
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function save() {
-    if (!profile) return;
+    setError(null);
+    setNotice(null);
+    if (!profile) {
+      setError("Sign in to save study preferences.");
+      return;
+    }
+    if (!isSupabaseConfigured) {
+      setError("Database is not configured yet.");
+      return;
+    }
     setBusy(true);
     await supabase.from("profiles").update({ daily_study_time: Number(dailyTime) }).eq("id", profile.id);
     await refreshProfile();
@@ -162,6 +190,11 @@ function PreferencesTab() {
       {notice && (
         <Alert tone="success" className="mt-3">
           <span>{notice}</span>
+        </Alert>
+      )}
+      {error && (
+        <Alert tone="error" className="mt-3">
+          <span>{error}</span>
         </Alert>
       )}
       <div className="mt-4 space-y-4">

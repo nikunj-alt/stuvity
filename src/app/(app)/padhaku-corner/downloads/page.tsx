@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
 import { Button, Card, Spinner, Badge, EmptyState } from "@/components/ui";
@@ -14,23 +14,26 @@ export default function DownloadsPage() {
   const { user, isGuest } = useAuth();
   const router = useRouter();
   const [resources, setResources] = useState<Resource[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(isSupabaseConfigured && user));
   const [downloading, setDownloading] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isSupabaseConfigured || !user) return;
+
     let ignore = false;
     (async () => {
-      const { data } = await (user
-        ? supabase
-            .from("resources")
-            .select("*")
-            .eq("published", true)
-            .order("downloads_count", { ascending: false })
-            .limit(50)
-        : Promise.resolve({ data: null }));
-      if (ignore) return;
-      setResources(data ?? []);
-      setLoading(false);
+      try {
+        const { data } = await supabase
+          .from("resources")
+          .select("*")
+          .eq("published", true)
+          .order("downloads_count", { ascending: false })
+          .limit(50);
+        if (ignore) return;
+        setResources(data ?? []);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
     })();
     return () => {
       ignore = true;

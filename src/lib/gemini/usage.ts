@@ -15,6 +15,7 @@ export async function appendUsage(
 ) {
   try {
     const supabase = await createClient();
+    if (!supabase) return;
     await supabase.from("ai_usage").insert({
       user_id: userId,
       model: opts.model,
@@ -32,13 +33,14 @@ export async function appendUsage(
 export async function getRateLimitInfo(userId: string): Promise<RateLimitInfo> {
   try {
     const supabase = await createClient();
+    if (!supabase) return { count: 0, resetAt: Date.now() };
     const { data, error } = await supabase
       .from("ai_usage")
       .select("created_at")
       .eq("user_id", userId)
       .gte("created_at", new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString());
 
-    if (error) return { count: 0, resetAt: Date.now() };
+    if (error || !data) return { count: 0, resetAt: Date.now() };
     return { count: data.length, resetAt: Date.now() + RATE_LIMIT_WINDOW_MS };
   } catch {
     return { count: 0, resetAt: Date.now() };
