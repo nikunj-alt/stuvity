@@ -273,7 +273,7 @@ export default function PanditPage() {
       <div className="mx-auto max-w-2xl">
         <Card className="p-8 text-center">
           <Icon name="calendar" size={40} className="mx-auto text-brand" />
-          <h1 className="mt-4 text-2xl font-extrabold text-ink">Punctual Pandit</h1>
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-ink">Punctual Pandit</h1>
           <p className="mt-2 text-sm text-inksoft">
             This planner saves your personal timetable. Sign in (or create a free account) to plan
             your study week.
@@ -291,7 +291,7 @@ export default function PanditPage() {
       {/* Header + stats */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Punctual Pandit</h1>
+          <h1 className="font-display text-2xl font-extrabold text-ink">Punctual Pandit</h1>
           <p className="mt-1 text-sm text-inksoft">Your smart, non-overlapping study planner.</p>
         </div>
         <div className="flex gap-3">
@@ -367,7 +367,7 @@ export default function PanditPage() {
               <Input label="Start window" type="time" value={genStart} onChange={(e) => setGenStart(e.target.value)} />
               <Input label="End window" type="time" value={genEnd} onChange={(e) => setGenEnd(e.target.value)} />
             </div>
-            <Button variant="accent" className="w-full" onClick={generateWeek} loading={genBusy} icon="zap">
+            <Button variant="gradient" className="w-full" onClick={generateWeek} loading={genBusy} icon="zap">
               Generate timetable
             </Button>
           </div>

@@ -16,6 +16,7 @@ export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; c
       <span
         className={cx(
           "grid place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-strong text-white font-black shadow-clay clay-inset ring-1 ring-white/20",
+          "drop-shadow-[0_2px_6px_rgba(75,47,143,0.35)]",
           size === "sm" && "h-8 w-8 text-sm",
           size === "md" && "h-10 w-10 text-lg",
           size === "lg" && "h-12 w-12 text-xl"
@@ -33,7 +34,10 @@ export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; c
       </span>
       <div className="leading-tight">
         <p className={cx("font-extrabold tracking-tight text-ink", sizes[size])}>
-          Stu<span className="bg-gradient-to-r from-brand to-brand-soft bg-clip-text text-transparent">Vity</span>
+          Stu
+          <span className="bg-gradient-to-r from-brand via-brand-soft to-positive bg-clip-text text-transparent drop-shadow-[0_1px_8px_rgba(16,185,129,0.25)]">
+            Vity
+          </span>
         </p>
         <p
           className={cx(

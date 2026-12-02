@@ -27,7 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       className={cx(
         "flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium transition-all duration-200",
         isActive(href)
-          ? "bg-brand-faint text-brand-strong shadow-clay clay-inset ring-1 ring-brand/15"
+          ? "bg-brand-faint text-brand-strong shadow-[0_0_18px_rgba(75,47,143,0.25)] clay-inset ring-1 ring-brand/20"
           : "text-inksoft hover:bg-surface2 hover:text-ink"
       )}
     >
@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface/70 backdrop-blur-xl lg:flex">
         <div className="flex h-16 items-center border-b border-line px-5">
           <Link href={ROUTES.home}>
             <Brand size="sm" />

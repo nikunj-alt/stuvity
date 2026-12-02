@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Icon, type IconName } from "./icons";
 
-type Variant = "primary" | "positive" | "accent" | "ghost" | "outline" | "danger";
+type Variant = "primary" | "positive" | "accent" | "gradient" | "ghost" | "outline" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variantClasses: Record<Variant, string> = {
@@ -18,6 +18,9 @@ const variantClasses: Record<Variant, string> = {
   primary: "bg-brand text-white hover:bg-brand-strong shadow-[0_4px_0_var(--sv-primary-strong)]",
   positive: "bg-positive text-white hover:bg-positive-strong shadow-[0_4px_0_var(--sv-green-strong)]",
   accent: "bg-accent text-white hover:brightness-95 shadow-[0_4px_0_rgb(194_65_12)]",
+  // Editorial gradient: brand→emerald, reads as the flagship action button.
+  gradient:
+    "bg-gradient-to-r from-brand via-brand-soft to-positive text-white hover:brightness-110 shadow-[0_4px_0_var(--sv-green-strong)]",
   outline: "border-2 border-line shadow-[0_2px_0_var(--sv-line)] hover:bg-surface2 text-ink",
   ghost: "text-ink hover:bg-surface2",
   danger: "bg-red-600 text-white hover:bg-red-700 shadow-[0_4px_0_rgb(153_27_27)]",
@@ -185,15 +188,21 @@ export function Card({
   children,
   className,
   glow,
+  glass,
 }: {
   children: ReactNode;
   className?: string;
   glow?: boolean;
+  glass?: boolean;
 }) {
   return (
     <div
       className={cx(
-        "rounded-2xl border-2 border-line bg-surface shadow-clay clay-inset transition-all duration-300",
+        "rounded-2xl border-2 transition-all duration-300",
+        // Glass surface wins over the solid surface when requested.
+        glass
+          ? "glass-card border-transparent"
+          : "border-line bg-surface shadow-clay clay-inset",
         glow && "hover:shadow-clay-lg hover:-translate-y-1",
         className
       )}
@@ -302,18 +311,41 @@ export function SectionTitle({
   title,
   subtitle,
   action,
+  serif,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  serif?: boolean;
 }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-3">
       <div>
-        <h2 className="text-xl font-bold text-ink">{title}</h2>
+        <h2 className={cx("text-xl font-bold text-ink", serif && "font-display")}>{title}</h2>
         {subtitle ? <p className="text-sm text-inksoft">{subtitle}</p> : null}
       </div>
       {action}
+    </div>
+  );
+}
+
+/**
+ * Dual-CTA helper — pairs a primary (gradient) action with a secondary
+ * outline/ghost action, stacked on mobile and inline on larger screens.
+ */
+export function DualCta({
+  primary,
+  secondary,
+  className,
+}: {
+  primary: ReactNode;
+  secondary: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cx("flex flex-col gap-3 sm:flex-row sm:items-center", className)}>
+      {primary}
+      {secondary}
     </div>
   );
 }

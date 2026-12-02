@@ -120,7 +120,7 @@ export default function HomePage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-brand">{greeting()} 👋</p>
-          <h1 className="mt-1 text-3xl font-extrabold text-ink">
+          <h1 className="mt-1 font-display text-3xl font-extrabold text-ink">
             {isGuest ? "Welcome to StuVity" : displayName}
           </h1>
           <p className="mt-1 text-sm text-inksoft">
@@ -147,13 +147,13 @@ export default function HomePage() {
         <>
           {/* Daily quote */}
           {quote && (
-            <Card className="border-l-4 border-l-accent p-5">
+            <Card glass className="border-l-4 border-l-accent p-5">
               <div className="flex items-start gap-3">
                 <span className="mt-0.5 text-accent">
                   <Icon name="quote" size={22} />
                 </span>
                 <div>
-                  <p className="text-base font-medium italic text-ink">“{quote.text}”</p>
+                  <p className="font-display text-base font-medium italic text-ink">“{quote.text}”</p>
                   {quote.author ? <p className="mt-1 text-sm text-inksoft">— {quote.author}</p> : null}
                 </div>
               </div>

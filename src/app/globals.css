@@ -20,17 +20,20 @@
   --sv-ink: #1f1b2e;             /* near-black with purple tint */
   --sv-ink-soft: #5c5670;
   --sv-line: #e7e1f0;
+  --sv-glass-bg: rgba(255, 255, 255, 0.1); /* glass background */
+  --sv-glass-border: 1px solid rgba(255, 255, 255, 0.2); /* glass border */
+  --sv-gradient-border: #10b981; /* gradient border color */
   --sv-alert: #ef4444;           /* warning / alert accent */
   --sv-danger: #dc2626;          /* destructive / error actions */
-
-  /* Dark theme tokens */
-  --sv-dark-bg: #12101c;
-  --sv-dark-surface: #1b1829;
-  --sv-dark-surface-2: #231f36;
-  --sv-dark-ink: #f1eefa;
-  --sv-dark-ink-soft: #a49dbb;
-  --sv-dark-line: #2f2a44;
-
+  --sv-warm: #faf6f0;            /* warm off-white light background */
+  --sv-surface: #ffffff;
+  --sv-surface-2: #f5f1fb;
+  --sv-ink: #1f1b2e;             /* near-black with purple tint */
+  --sv-ink-soft: #5c5670;
+  --sv-serif-font: 'Playfair Display', serif; /* display-serif token */
+  --sv-glow-color: rgba(255, 255, 255, 0.2); /* refined glow color */
+  --sv-glow: 0 2px 4px var(--sv-glow-color), 0 4px 8px var(--sv-glow-color);
+  --sv-glow-soft: 0 1px 2px var(--sv-glow-color), 0 2px 4px var(--sv-glow-color);
   --background: var(--sv-warm);
   --foreground: var(--sv-ink);
 }
@@ -57,6 +60,7 @@
   --color-danger: var(--sv-danger);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
   --radius-2xl: 1rem;
   --radius-3xl: 1.5rem;
   --shadow-soft: 0 1px 2px rgb(31 27 46 / 0.04), 0 8px 24px rgb(31 27 46 / 0.04);
@@ -64,7 +68,9 @@
   /* Claymorphism: chunky, soft 3D (outer + crisp supporting edge) */
   --shadow-clay: 0 1px 2px rgb(31 27 46 / 0.08), 0 14px 32px rgb(31 27 46 / 0.10);
   --shadow-clay-lg: 0 2px 4px rgb(31 27 46 / 0.08), 0 24px 48px rgb(31 27 46 / 0.12);
-  --radius-btn: 0.9rem;
+  --sv-glow-color: rgba(255, 255, 255, 0.2); /* refined glow color */
+  --sv-glow: 0 2px 4px var(--sv-glow-color), 0 4px 8px var(--sv-glow-color);
+  --sv-glow-soft: 0 1px 2px var(--sv-glow-color), 0 2px 4px var(--sv-glow-color);
 }
 
 .dark {
@@ -78,6 +84,8 @@
   --color-ink: var(--sv-dark-ink);
   --color-inksoft: var(--sv-dark-ink-soft);
   --color-line: var(--sv-dark-line);
+  --color-alert: var(--sv-alert);
+  --color-danger: var(--sv-danger);
 }
 
 * {
@@ -95,14 +103,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Accessible focus ring */
+ /* Accessible focus ring */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--sv-primary-soft);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* Subtle entrance animation */
+ /* Subtle entrance animation */
 @keyframes sv-fade-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -121,7 +129,7 @@ body {
 }
 .sv-typing-dot { animation: sv-typing 1.2s infinite ease-in-out; }
 
-/* Clay inset highlight — soft lit top edge for cards/chips */
+ /* Clay inset highlight — soft lit top edge for cards/chips */
 .clay-inset {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
 }
@@ -129,7 +137,33 @@ body {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
-/* Scrollbar */
+ /* Glass surface — frosted translucent card (cool emerald-era modern) */
+.glass-card {
+  background: var(--sv-glass-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: var(--sv-glass-border);
+  border-radius: inherit;
+}
+.dark .glass-card {
+  --sv-glass-bg: rgba(255, 255, 255, 0.06);
+  --sv-glass-border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+ /* Gradient border — emerald→amber editorial edge (adapts to surface) */
+.gradient-border {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--sv-surface), var(--sv-surface)) padding-box,
+    linear-gradient(135deg, var(--sv-green), var(--sv-secondary)) border-box;
+}
+
+ /* Serif display heading — editorial accent */
+.font-display {
+  font-family: var(--font-serif);
+}
+
+ /* Scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--sv-line); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--sv-primary-soft); }
