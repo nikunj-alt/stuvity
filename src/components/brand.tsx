@@ -7,6 +7,10 @@ export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; c
     md: "text-2xl",
     lg: "text-3xl",
   };
+
+  // Import the logo
+  const logoSrc = "/logo.png";
+
   return (
     <div className={cx("flex items-center gap-2.5 select-none", className)}>
       <span
@@ -17,7 +21,15 @@ export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; c
           size === "lg" && "h-12 w-12 text-xl"
         )}
       >
-        S
+        <img
+          src={logoSrc}
+          alt="StuVity Logo"
+          className={cx(
+            "h-8 w-8 sm:h-6 sm:w-6 md:h-8 md:w-8 lg:h-10 lg:w-10",
+            "object-contain",
+            "rounded-full"
+          )}
+        />
       </span>
       <div className="leading-tight">
         <p className={cx("font-extrabold tracking-tight text-ink", sizes[size])}>
