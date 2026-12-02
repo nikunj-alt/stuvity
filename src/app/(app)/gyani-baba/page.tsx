@@ -135,12 +135,13 @@ export default function GyaniBabaPage() {
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-strong text-white">
+            <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-strong text-white shadow-sm">
               <Icon name="bot" size={20} />
+              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-positive ring-2 ring-surface" />
             </span>
             <div>
               <p className="font-bold text-ink">Gyani Baba</p>
-              <p className="text-xs text-inksoft">Your AI tutor</p>
+              <p className="text-xs text-inksoft">AI study copilot · Online</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -217,12 +218,12 @@ export default function GyaniBabaPage() {
               Send
             </Button>
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {SUGGESTIONS.slice(0, 4).map((s) => (
               <button
                 key={s}
                 onClick={() => send(s)}
-                className="rounded-full border border-line bg-surface2 px-3 py-1 text-xs text-inksoft hover:border-brand hover:text-brand"
+                className="cursor-pointer rounded-full border border-line bg-surface2/80 px-3 py-1.5 text-xs font-medium text-inksoft transition-all hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand dark:hover:text-brand-soft"
               >
                 {s}
               </button>
@@ -248,20 +249,21 @@ export default function GyaniBabaPage() {
           </div>
 
           <div>
-            <p className="mb-1 text-xs font-medium text-inksoft">Mode</p>
+            <p className="mb-1.5 text-xs font-medium text-inksoft">Mode</p>
             <div className="grid grid-cols-1 gap-1.5">
               {LEARNING_MODES.map((m) => (
                 <button
                   key={m.value}
                   onClick={() => setSelectedMode(m.value)}
                   className={cx(
-                    "rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors",
+                    "flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-all",
                     selectedMode === m.value
-                      ? "border-brand bg-brand/10 text-brand"
-                      : "border-line text-inksoft hover:border-brand"
+                      ? "border-brand bg-brand-faint text-brand dark:text-brand-soft shadow-xs"
+                      : "border-line text-inksoft hover:border-brand/40 hover:text-ink"
                   )}
                 >
-                  {m.label}
+                  <Icon name={m.icon} size={15} />
+                  <span>{m.label}</span>
                 </button>
               ))}
             </div>

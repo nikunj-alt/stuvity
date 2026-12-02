@@ -56,6 +56,7 @@ const paths: Record<string, string> = {
   rocket: "M12 15c-2-1-4-3-5-6 1-2 3-4 6-4 3 0 5 2 6 4-1 3-3 5-5 6l-2 3-2-3Zm1-7h.01M5 21c1-2 3-4 5-4",
   logOut: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
   award: "M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-2 5 1-3 1 3-1 1-1-1Zm4-9h1M8 11h1",
+  flame: "M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2.5-5-3-8.5-1.5 1-2.5 2-3 0Zm-4 9a6 6 0 1 0 12 0",
 };
 
 export type IconName = keyof typeof paths;

@@ -5,32 +5,32 @@
 
 :root,
 [data-theme="daylight"] {
-  /* Aurora Day (Crisp Modern Light) */
-  --sv-primary: #5b3df5;
-  --sv-primary-strong: #4327d4;
-  --sv-primary-soft: #7c62ff;
+  /* Aurora Day — UI/UX Pro Max AI Purple + Cyan Palette */
+  --sv-primary: #7c3aed;
+  --sv-primary-strong: #5b21b6;
+  --sv-primary-soft: #a78bfa;
   --sv-primary-faint: #ede9fe;
   --sv-green: #10b981;
   --sv-green-strong: #059669;
-  --sv-orange: #f97316;
-  --sv-orange-soft: #ffedd5;
+  --sv-orange: #0891b2;
+  --sv-orange-soft: #cffafe;
   --sv-yellow: #facc15;
-  --sv-warm: #f5f4fb;
-  --sv-surface: rgba(255, 255, 255, 0.82);
+  --sv-warm: #faf5ff;
+  --sv-surface: rgba(255, 255, 255, 0.84);
   --sv-surface-solid: #ffffff;
-  --sv-surface-2: rgba(238, 236, 252, 0.78);
-  --sv-ink: #16132b;
-  --sv-ink-soft: #575274;
-  --sv-line: rgba(91, 61, 245, 0.14);
+  --sv-surface-2: rgba(236, 238, 249, 0.82);
+  --sv-ink: #1e1b4b;
+  --sv-ink-soft: #475569;
+  --sv-line: rgba(124, 58, 237, 0.16);
   --sv-alert: #ef4444;
   --sv-danger: #dc2626;
-  --sv-glass-bg: rgba(255, 255, 255, 0.68);
-  --sv-glass-border: 1px solid rgba(255, 255, 255, 0.65);
-  --sv-backdrop-scrim: rgba(245, 244, 251, 0.78);
-  --sv-backdrop-opacity: 0.38;
-  --sv-orb-1: rgba(91, 61, 245, 0.22);
-  --sv-orb-2: rgba(16, 185, 129, 0.18);
-  --sv-orb-3: rgba(249, 115, 22, 0.14);
+  --sv-glass-bg: rgba(255, 255, 255, 0.72);
+  --sv-glass-border: 1px solid rgba(255, 255, 255, 0.72);
+  --sv-backdrop-scrim: rgba(250, 245, 255, 0.78);
+  --sv-backdrop-opacity: 0.36;
+  --sv-orb-1: rgba(124, 58, 237, 0.22);
+  --sv-orb-2: rgba(8, 145, 178, 0.18);
+  --sv-orb-3: rgba(16, 185, 129, 0.14);
   --sv-serif-font: 'Playfair Display', serif;
   --radius-btn: 0.875rem;
   --background: var(--sv-warm);

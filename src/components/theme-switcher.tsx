@@ -21,8 +21,8 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
         aria-label="Switch theme"
         aria-expanded={open}
         className={cx(
-          "flex items-center gap-2 rounded-[var(--radius-btn)] border border-line bg-surface/80 backdrop-blur-md text-inksoft transition-all duration-200 hover:border-brand/40 hover:text-ink",
-          compact ? "h-10 w-10 justify-center" : "w-full px-3 py-2 text-xs font-semibold"
+          "flex cursor-pointer items-center gap-2 rounded-[var(--radius-btn)] border border-line bg-surface/80 backdrop-blur-md text-inksoft transition-all duration-200 hover:border-brand/40 hover:text-ink",
+          compact ? "h-11 w-11 justify-center" : "min-h-[44px] w-full px-3 py-2 text-xs font-semibold"
         )}
       >
         <span
@@ -70,7 +70,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
                       setOpen(false);
                     }}
                     className={cx(
-                      "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all",
+                      "flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all",
                       active
                         ? "bg-brand-faint text-brand ring-1 ring-brand/30"
                         : "text-ink hover:bg-surface2"

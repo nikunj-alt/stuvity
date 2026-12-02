@@ -27,7 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         href={href}
         onClick={() => setMobileOpen(false)}
         className={cx(
-          "group relative flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium transition-all duration-200",
+          "group relative flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium transition-all duration-200",
           active
             ? "bg-brand-faint text-brand dark:text-brand-soft shadow-[0_0_24px_-4px_var(--sv-primary)] clay-inset ring-1 ring-brand/30"
             : "text-inksoft hover:bg-surface2/80 hover:text-ink hover:translate-x-0.5"
@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Open menu"
-            className="grid h-10 w-10 place-items-center rounded-[var(--radius-btn)] border border-line bg-surface/80 text-inksoft transition-colors hover:bg-surface2 hover:border-brand/35"
+            className="grid h-11 w-11 cursor-pointer place-items-center rounded-[var(--radius-btn)] border border-line bg-surface/80 text-inksoft transition-colors hover:bg-surface2 hover:border-brand/35"
           >
             <Icon name="menu" size={20} />
           </button>

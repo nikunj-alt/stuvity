@@ -54,7 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cx(
-        "inline-flex items-center justify-center rounded-[var(--radius-btn)] font-semibold transition-all duration-200 select-none",
+        "inline-flex cursor-pointer items-center justify-center rounded-[var(--radius-btn)] font-semibold transition-all duration-200 select-none",
         "active:translate-y-[3px] active:shadow-[0_1px_0_transparent] disabled:opacity-50 disabled:pointer-events-none",
         variantClasses[variant],
         sizeClasses[size],
@@ -256,6 +256,18 @@ export function Spinner({ className }: { className?: string }) {
     <span
       className={cx(
         "h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent",
+        className
+      )}
+    />
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cx(
+        "animate-pulse rounded-xl bg-surface2/90 ring-1 ring-line/60",
         className
       )}
     />

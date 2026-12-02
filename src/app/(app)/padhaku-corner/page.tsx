@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { Icon } from "@/components/icons";
-import { Button, Card, Input, Select, Badge, Spinner } from "@/components/ui";
+import { Button, Card, Input, Select, Badge, Skeleton } from "@/components/ui";
 import { CLASSES, RESOURCE_TYPES, RESOURCE_TYPE_LABELS, SUBJECTS_BY_CLASS } from "@/lib/constants";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -111,8 +111,10 @@ export default function PadhakuCornerPage() {
       </Card>
 
       {loading ? (
-        <div className="grid place-items-center py-20">
-          <Spinner />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-52 rounded-2xl" />
+          ))}
         </div>
       ) : resources.length === 0 ? (
         <Card className="p-10 text-center text-sm text-inksoft">
@@ -120,10 +122,15 @@ export default function PadhakuCornerPage() {
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {resources.map((r) => (
-            <Card key={r.id} className="flex flex-col p-5">
+          {resources.map((r, idx) => (
+            <Card
+              key={r.id}
+              glow
+              style={{ "--stagger-index": idx } as React.CSSProperties}
+              className="sv-stagger flex flex-col p-5"
+            >
               <div className="flex items-start justify-between gap-2">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-faint text-brand">
+                <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-faint text-brand dark:text-brand-soft">
                   <Icon name="document" size={18} />
                 </span>
                 <Badge tone="neutral">{r.resource_type}</Badge>
@@ -155,9 +162,9 @@ export default function PadhakuCornerPage() {
 
       {/* Preview modal */}
       {preview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" onClick={() => setPreview(null)}>
-          <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            <Card className="p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" onClick={() => setPreview(null)}>
+          <div className="sv-pop w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            <Card className="p-6 shadow-clay-lg">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-lg font-bold text-ink">{preview.title}</h3>
@@ -165,7 +172,7 @@ export default function PadhakuCornerPage() {
                     Class {preview.class_level} · {preview.subject || "General"}
                   </p>
                 </div>
-                <button onClick={() => setPreview(null)} aria-label="Close" className="text-inksoft hover:text-ink">
+                <button onClick={() => setPreview(null)} aria-label="Close" className="cursor-pointer text-inksoft hover:text-ink">
                   <Icon name="x" size={20} />
                 </button>
               </div>

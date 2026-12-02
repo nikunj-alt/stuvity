@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
-import { Button, Card, Input, Select, Alert, Spinner, cx } from "@/components/ui";
+import { Button, Card, Input, Select, Alert, Skeleton, cx } from "@/components/ui";
 import { SUBJECTS_BY_CLASS } from "@/lib/constants";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -262,8 +262,22 @@ export default function PanditPage() {
 
   if (loading) {
     return (
-      <div className="grid place-items-center py-24">
-        <Spinner />
+      <div className="space-y-6">
+        <div className="flex items-end justify-between">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-52" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <div className="flex gap-3">
+            <Skeleton className="h-16 w-24 rounded-2xl" />
+            <Skeleton className="h-16 w-24 rounded-2xl" />
+          </div>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Skeleton className="h-96 rounded-2xl" />
+          <Skeleton className="h-96 rounded-2xl" />
+          <Skeleton className="h-96 rounded-2xl" />
+        </div>
       </div>
     );
   }
@@ -295,12 +309,12 @@ export default function PanditPage() {
           <p className="mt-1 text-sm text-inksoft">Your smart, non-overlapping study planner.</p>
         </div>
         <div className="flex gap-3">
-          <Card className="px-4 py-2 text-center">
-            <p className="text-xl font-extrabold text-brand">{totalPlanned}</p>
+          <Card className="px-4 py-2.5 text-center">
+            <p className="font-mono text-xl font-extrabold tabular-nums text-brand dark:text-brand-soft">{totalPlanned}</p>
             <p className="text-xs text-inksoft">planned</p>
           </Card>
-          <Card className="px-4 py-2 text-center">
-            <p className="text-xl font-extrabold text-positive">{totalCompleted}</p>
+          <Card className="px-4 py-2.5 text-center">
+            <p className="font-mono text-xl font-extrabold tabular-nums text-positive">{totalCompleted}</p>
             <p className="text-xs text-inksoft">completed</p>
           </Card>
         </div>
@@ -407,16 +421,16 @@ export default function PanditPage() {
                             </p>
                           </div>
                           {s.status === "planned" && (
-                            <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "completed")} title="Mark complete">
+                            <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "completed")} title="Mark complete" aria-label="Mark session complete">
                               <Icon name="check" size={15} className="text-positive" />
                             </Button>
                           )}
                           {s.status === "planned" && (
-                            <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "missed")} title="Mark missed">
+                            <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "missed")} title="Mark missed" aria-label="Mark session missed">
                               <Icon name="x" size={15} className="text-accent" />
                             </Button>
                           )}
-                          <Button variant="ghost" size="sm" onClick={() => removeSession(s.id)} title="Delete">
+                          <Button variant="ghost" size="sm" onClick={() => removeSession(s.id)} title="Delete" aria-label="Delete session">
                             <Icon name="trash" size={15} className="text-inksoft hover:text-danger" />
                           </Button>
                         </div>

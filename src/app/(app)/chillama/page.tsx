@@ -29,9 +29,12 @@ const ZONES = [
 export default function ChillamaPage() {
   return (
     <div className="space-y-8">
-      <div className="text-center">
-        <h1 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">Chillama 🎮</h1>
-        <p className="mt-2 text-sm text-inksoft">
+      <div className="flex flex-col items-center text-center">
+        <span className="sv-float mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand via-brand-soft to-accent text-white shadow-clay">
+          <Icon name="gamepad" size={28} />
+        </span>
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Chillama</h1>
+        <p className="mt-2 max-w-md text-sm text-inksoft">
           Your break zone. Step away from study, recharge, and come back stronger.
         </p>
       </div>
