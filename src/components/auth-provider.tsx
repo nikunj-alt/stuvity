@@ -9,7 +9,11 @@ import {
   type ReactNode,
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import {
+  isSupabaseConfigured,
+  migrateLegacySession,
+  supabase,
+} from "@/lib/supabase/client";
 import { endGuest, isGuestMode, startGuest } from "@/lib/guest";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -50,16 +54,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
         setSession(data.session);
         setUser(data.session?.user ?? null);
+        if (!data.session) {
+          // Migrate a legacy localStorage session into cookies (see client.ts).
+          await migrateLegacySession();
+        }
+      } finally {
         setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
-      });
+      }
+    })();
 
     const {
       data: { subscription },
