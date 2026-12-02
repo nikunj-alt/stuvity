@@ -1,0 +1,37 @@
+import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { cx } from "@/lib/cx";
+
+export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
+  const sizes = {
+    sm: "text-lg",
+    md: "text-2xl",
+    lg: "text-3xl",
+  };
+  return (
+    <div className={cx("flex items-center gap-2.5 select-none", className)}>
+      <span
+        className={cx(
+          "grid place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-strong text-white font-black shadow-soft",
+          size === "sm" && "h-8 w-8 text-sm",
+          size === "md" && "h-10 w-10 text-lg",
+          size === "lg" && "h-12 w-12 text-xl"
+        )}
+      >
+        S
+      </span>
+      <div className="leading-tight">
+        <p className={cx("font-extrabold tracking-tight text-ink", sizes[size])}>
+          Stu<span className="bg-gradient-to-r from-brand to-brand-soft bg-clip-text text-transparent">Vity</span>
+        </p>
+        <p
+          className={cx(
+            "font-medium uppercase tracking-[0.18em] text-inksoft",
+            size === "sm" ? "text-[9px]" : "text-[10px]"
+          )}
+        >
+          {APP_TAGLINE}
+        </p>
+      </div>
+    </div>
+  );
+}

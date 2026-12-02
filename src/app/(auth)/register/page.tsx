@@ -1,0 +1,202 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase/client";
+import { Button, Card, Input, Select, Alert } from "@/components/ui";
+import { CLASSES, STREAMS, PREFERRED_LANGUAGES, APP_EMAIL } from "@/lib/constants";
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const [form, setForm] = useState({
+    full_name: "",
+    email: "",
+    password: "",
+    class_level: "",
+    stream: "",
+    language: "en",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [verificationNotice, setVerificationNotice] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const cls = form.class_level ? Number(form.class_level) : 0;
+  const showStream = cls >= 11;
+
+  function set<K extends keyof typeof form>(key: K, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!form.full_name.trim() || !form.email.trim() || !form.password) {
+      setError("Please fill in name, email and password.");
+      return;
+    }
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    if (!form.class_level) {
+      setError("Please select your class.");
+      return;
+    }
+    if (showStream && !form.stream) {
+      setError("Please select your stream.");
+      return;
+    }
+
+    setBusy(true);
+    const { data, error: err } = await supabase.auth.signUp({
+      email: form.email,
+      password: form.password,
+      options: {
+        data: {
+          full_name: form.full_name.trim(),
+          class_level: cls,
+          stream: showStream ? form.stream : null,
+          language: form.language,
+        },
+      },
+    });
+    setBusy(false);
+
+    if (err) {
+      setError(err.message || "Unable to create account.");
+      return;
+    }
+
+    const user = data.user;
+    if (user) {
+      // Try to create the profile row immediately (works when no email confirmation).
+      const { error: profileErr } = await supabase.from("profiles").upsert({
+        id: user.id,
+        full_name: form.full_name.trim(),
+        email: form.email.trim().toLowerCase(),
+        class_level: cls,
+        stream: showStream ? form.stream : null,
+        language: form.language,
+      });
+      if (!profileErr) {
+        router.replace("/onboarding");
+        return;
+      }
+    }
+
+    // No live session -> email confirmation required.
+    setVerificationNotice(true);
+  }
+
+  if (verificationNotice) {
+    return (
+      <div className="w-full max-w-md">
+        <Card className="p-7 sv-pop text-center">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-positive/10 text-positive">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" />
+            </svg>
+          </div>
+          <h1 className="text-xl font-extrabold text-ink">Check your inbox</h1>
+          <p className="mt-2 text-sm text-inksoft">
+            We sent a verification link to <strong className="text-ink">{form.email}</strong>.
+            Click it to activate your account, then sign in.
+          </p>
+          <Link href="/login">
+            <Button className="mt-5 w-full" size="lg">
+              Go to sign in
+            </Button>
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-lg">
+      <Card className="p-7 sv-pop max-h-[90vh] overflow-y-auto">
+        <div className="mb-6">
+          <h1 className="text-2xl font-extrabold text-ink">Create your account</h1>
+          <p className="mt-1 text-sm text-inksoft">Join StuVity and study with velocity.</p>
+        </div>
+
+        {error && (
+          <Alert tone="error" className="mb-4">
+            <span>{error}</span>
+          </Alert>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Input
+            label="Full name"
+            icon="user"
+            placeholder="e.g. Aarav Sharma"
+            value={form.full_name}
+            onChange={(e) => set("full_name", e.target.value)}
+          />
+          <Input
+            label="Email"
+            type="email"
+            icon="mail"
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={(e) => set("email", e.target.value)}
+          />
+          <Input
+            label="Password"
+            type="password"
+            icon="lock"
+            placeholder="At least 6 characters"
+            value={form.password}
+            onChange={(e) => set("password", e.target.value)}
+          />
+          <div className="grid grid-cols-2 gap-4">
+            <Select label="Class" value={form.class_level} onChange={(e) => set("class_level", e.target.value)}>
+              <option value="">Select class</option>
+              {CLASSES.map((c) => (
+                <option key={c} value={c}>
+                  Class {c}
+                </option>
+              ))}
+            </Select>
+            <Select label="Preferred language" value={form.language} onChange={(e) => set("language", e.target.value)}>
+              {PREFERRED_LANGUAGES.map((l) => (
+                <option key={l.value} value={l.value}>
+                  {l.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+          {showStream && (
+            <Select label="Stream" value={form.stream} onChange={(e) => set("stream", e.target.value)}>
+              <option value="">Select your stream</option>
+              {STREAMS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </Select>
+          )}
+          <Button type="submit" className="w-full" size="lg" loading={busy}>
+            Create account
+          </Button>
+        </form>
+      </Card>
+
+      <p className="mt-5 text-center text-sm text-inksoft">
+        Already have an account?{" "}
+        <Link href="/login" className="font-semibold text-brand hover:underline">
+          Sign in
+        </Link>
+      </p>
+      <p className="mt-2 text-center text-xs text-inksoft">
+        Having trouble?{" "}
+        <a href={`mailto:${APP_EMAIL}`} className="font-medium text-brand hover:underline">
+          {APP_EMAIL}
+        </a>
+      </p>
+    </div>
+  );
+}

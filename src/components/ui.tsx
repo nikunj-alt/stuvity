@@ -1,0 +1,318 @@
+"use client";
+
+import {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from "react";
+import { Icon, type IconName } from "./icons";
+
+type Variant = "primary" | "positive" | "accent" | "ghost" | "outline" | "danger";
+type Size = "sm" | "md" | "lg";
+
+const variantClasses: Record<Variant, string> = {
+  primary: "bg-brand text-white hover:bg-brand-strong shadow-sm",
+  positive: "bg-positive text-white hover:bg-positive-strong shadow-sm",
+  accent: "bg-accent text-white hover:brightness-95 shadow-sm",
+  outline: "border border-line hover:bg-surface2 text-ink",
+  ghost: "text-ink hover:bg-surface2",
+  danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+};
+
+const sizeClasses: Record<Size, string> = {
+  sm: "h-9 px-3 text-sm gap-1.5",
+  md: "h-11 px-4 text-sm gap-2",
+  lg: "h-12 px-6 text-base gap-2",
+};
+
+import { cx } from "@/lib/cx";
+export { cx };
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: Variant;
+  size?: Size;
+  icon?: IconName;
+  loading?: boolean;
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = "primary", size = "md", icon, loading, className, children, disabled, ...props },
+  ref
+) {
+  return (
+    <button
+      ref={ref}
+      className={cx(
+        "inline-flex items-center justify-center rounded-xl font-medium transition-all duration-200 select-none",
+        "active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
+        variantClasses[variant],
+        sizeClasses[size],
+        className
+      )}
+      disabled={disabled || loading}
+      {...props}
+    >
+      {loading ? (
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+      ) : icon ? (
+        <Icon name={icon} size={16} />
+      ) : null}
+      {children}
+    </button>
+  );
+});
+
+interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  icon?: IconName;
+  label?: string;
+  hint?: string;
+  error?: string;
+}
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  { icon, label, hint, error, className, id, ...props },
+  ref
+) {
+  const inputId = id || props.name || label?.toLowerCase().replace(/\s+/g, "-");
+  return (
+    <div className="w-full">
+      {label ? (
+        <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-ink">
+          {label}
+        </label>
+      ) : null}
+      <div className="relative">
+        {icon ? (
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-inksoft">
+            <Icon name={icon} size={18} />
+          </span>
+        ) : null}
+        <input
+          ref={ref}
+          id={inputId}
+          className={cx(
+            "w-full h-11 rounded-xl border border-line bg-surface px-4 text-sm text-ink transition-colors",
+            "placeholder:text-inksoft focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
+            icon && "pl-10",
+            error && "border-red-500 focus:ring-red-500/20",
+            className
+          )}
+          {...props}
+        />
+      </div>
+      {error ? (
+        <p className="mt-1 text-xs text-red-600">{error}</p>
+      ) : hint ? (
+        <p className="mt-1 text-xs text-inksoft">{hint}</p>
+      ) : null}
+    </div>
+  );
+});
+
+interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label?: string;
+  error?: string;
+}
+
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
+  { label, error, className, id, ...props },
+  ref
+) {
+  const inputId = id || props.name;
+  return (
+    <div className="w-full">
+      {label ? (
+        <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-ink">
+          {label}
+        </label>
+      ) : null}
+      <textarea
+        ref={ref}
+        id={inputId}
+        className={cx(
+          "w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink transition-colors",
+          "placeholder:text-inksoft focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
+          error && "border-red-500",
+          className
+        )}
+        {...props}
+      />
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+    </div>
+  );
+});
+
+interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  label?: string;
+  error?: string;
+}
+
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
+  { label, error, className, children, ...props },
+  ref
+) {
+  return (
+    <div className="w-full">
+      {label ? (
+        <label className="mb-1.5 block text-sm font-medium text-ink">{label}</label>
+      ) : null}
+      <div className="relative">
+        <select
+          ref={ref}
+          className={cx(
+            "w-full h-11 appearance-none rounded-xl border border-line bg-surface px-4 pr-10 text-sm text-ink transition-colors",
+            "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
+            className
+          )}
+          {...props}
+        >
+          {children}
+        </select>
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-inksoft">
+          <Icon name="chevronDown" size={18} />
+        </span>
+      </div>
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+    </div>
+  );
+});
+
+export function Card({
+  children,
+  className,
+  glow,
+}: {
+  children: ReactNode;
+  className?: string;
+  glow?: boolean;
+}) {
+  return (
+    <div
+      className={cx(
+        "rounded-2xl border border-line bg-surface shadow-soft",
+        glow && "hover:shadow-lifted hover:-translate-y-0.5 transition-all duration-300",
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+const badgeTones = {
+  brand: "bg-brand-faint text-brand-strong",
+  positive: "bg-emerald-100 text-emerald-700",
+  accent: "bg-accent-soft text-orange-700",
+  yellow: "bg-yellow-100 text-yellow-800",
+  neutral: "bg-surface2 text-inksoft",
+  danger: "bg-red-100 text-red-700",
+  dark: "bg-brand text-white",
+};
+
+export function Badge({
+  children,
+  tone = "brand",
+  className,
+}: {
+  children: ReactNode;
+  tone?: keyof typeof badgeTones;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cx(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        badgeTones[tone],
+        className
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function Spinner({ className }: { className?: string }) {
+  return (
+    <span
+      className={cx(
+        "h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent",
+        className
+      )}
+    />
+  );
+}
+
+const alertTones = {
+  info: "bg-brand-faint text-brand-strong border-brand/20",
+  success: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  warning: "bg-amber-50 text-amber-800 border-amber-200",
+  error: "bg-red-50 text-red-800 border-red-200",
+};
+
+export function Alert({
+  tone = "info",
+  children,
+  className,
+}: {
+  tone?: keyof typeof alertTones;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cx(
+        "flex items-start gap-3 rounded-xl border px-4 py-3 text-sm",
+        alertTones[tone],
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function EmptyState({
+  icon = "search",
+  title,
+  subtitle,
+  action,
+}: {
+  icon?: IconName;
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-faint text-brand">
+        <Icon name={icon} size={24} />
+      </span>
+      <p className="text-base font-semibold text-ink">{title}</p>
+      {subtitle ? <p className="max-w-sm text-sm text-inksoft">{subtitle}</p> : null}
+      {action}
+    </div>
+  );
+}
+
+export function SectionTitle({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-4 flex items-end justify-between gap-3">
+      <div>
+        <h2 className="text-xl font-bold text-ink">{title}</h2>
+        {subtitle ? <p className="text-sm text-inksoft">{subtitle}</p> : null}
+      </div>
+      {action}
+    </div>
+  );
+}

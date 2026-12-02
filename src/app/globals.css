@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (manual toggle, not just OS preference) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Brand palette — StuVity */
+  --sv-primary: #4b2f8f;        /* deep purple — primary brand */
+  --sv-primary-strong: #3a2372;
+  --sv-primary-soft: #6a45b8;
+  --sv-primary-faint: #efeafb;
+  --sv-green: #10b981;           /* productivity / positive actions */
+  --sv-green-strong: #0d9b6c;
+  --sv-orange: #f97316;          /* highlights / important */
+  --sv-orange-soft: #fff0e6;
+  --sv-yellow: #facc15;          /* secondary highlight */
+  --sv-warm: #faf6f0;            /* warm off-white light background */
+  --sv-surface: #ffffff;
+  --sv-surface-2: #f5f1fb;
+  --sv-ink: #1f1b2e;             /* near-black with purple tint */
+  --sv-ink-soft: #5c5670;
+  --sv-line: #e7e1f0;
+
+  /* Dark theme tokens */
+  --sv-dark-bg: #12101c;
+  --sv-dark-surface: #1b1829;
+  --sv-dark-surface-2: #231f36;
+  --sv-dark-ink: #f1eefa;
+  --sv-dark-ink-soft: #a49dbb;
+  --sv-dark-line: #2f2a44;
+
+  --background: var(--sv-warm);
+  --foreground: var(--sv-ink);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--sv-primary);
+  --color-brand-strong: var(--sv-primary-strong);
+  --color-brand-soft: var(--sv-primary-soft);
+  --color-brand-faint: var(--sv-primary-faint);
+  --color-positive: var(--sv-green);
+  --color-positive-strong: var(--sv-green-strong);
+  --color-accent: var(--sv-orange);
+  --color-accent-soft: var(--sv-orange-soft);
+  --color-secondary: var(--sv-yellow);
+  --color-warm: var(--sv-warm);
+  --color-surface: var(--sv-surface);
+  --color-surface2: var(--sv-surface-2);
+  --color-ink: var(--sv-ink);
+  --color-inksoft: var(--sv-ink-soft);
+  --color-line: var(--sv-line);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --shadow-soft: 0 1px 2px rgb(31 27 46 / 0.04), 0 8px 24px rgb(31 27 46 / 0.04);
+  --shadow-lifted: 0 2px 6px rgb(31 27 46 / 0.06), 0 16px 40px rgb(31 27 46 / 0.08);
+}
+
+.dark {
+  --background: var(--sv-dark-bg);
+  --foreground: var(--sv-dark-ink);
+  --color-brand: var(--sv-primary-soft);
+  --color-brand-faint: var(--sv-dark-surface-2);
+  --color-warm: var(--sv-dark-bg);
+  --color-surface: var(--sv-dark-surface);
+  --color-surface2: var(--sv-dark-surface-2);
+  --color-ink: var(--sv-dark-ink);
+  --color-inksoft: var(--sv-dark-ink-soft);
+  --color-line: var(--sv-dark-line);
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Accessible focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--sv-primary-soft);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Subtle entrance animation */
+@keyframes sv-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sv-fade-up { animation: sv-fade-up 0.4s ease-out both; }
+
+@keyframes sv-pop {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.sv-pop { animation: sv-pop 0.25s ease-out both; }
+
+@keyframes sv-typing {
+  0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+.sv-typing-dot { animation: sv-typing 1.2s infinite ease-in-out; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--sv-line); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--sv-primary-soft); }
