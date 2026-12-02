@@ -15,7 +15,7 @@ export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; c
     <div className={cx("flex items-center gap-2.5 select-none", className)}>
       <span
         className={cx(
-          "grid place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-strong text-white font-black shadow-soft",
+          "grid place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-strong text-white font-black shadow-clay clay-inset ring-1 ring-white/20",
           size === "sm" && "h-8 w-8 text-sm",
           size === "md" && "h-10 w-10 text-lg",
           size === "lg" && "h-12 w-12 text-xl"

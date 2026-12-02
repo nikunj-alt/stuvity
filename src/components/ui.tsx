@@ -14,12 +14,13 @@ type Variant = "primary" | "positive" | "accent" | "ghost" | "outline" | "danger
 type Size = "sm" | "md" | "lg";
 
 const variantClasses: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-strong shadow-sm",
-  positive: "bg-positive text-white hover:bg-positive-strong shadow-sm",
-  accent: "bg-accent text-white hover:brightness-95 shadow-sm",
-  outline: "border border-line hover:bg-surface2 text-ink",
+  // Clay: solid fill + a thicker supporting "edge" shadow that collapses on press.
+  primary: "bg-brand text-white hover:bg-brand-strong shadow-[0_4px_0_var(--sv-primary-strong)]",
+  positive: "bg-positive text-white hover:bg-positive-strong shadow-[0_4px_0_var(--sv-green-strong)]",
+  accent: "bg-accent text-white hover:brightness-95 shadow-[0_4px_0_rgb(194_65_12)]",
+  outline: "border-2 border-line shadow-[0_2px_0_var(--sv-line)] hover:bg-surface2 text-ink",
   ghost: "text-ink hover:bg-surface2",
-  danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+  danger: "bg-red-600 text-white hover:bg-red-700 shadow-[0_4px_0_rgb(153_27_27)]",
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -46,8 +47,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cx(
-        "inline-flex items-center justify-center rounded-xl font-medium transition-all duration-200 select-none",
-        "active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center rounded-[var(--radius-btn)] font-semibold transition-all duration-200 select-none",
+        "active:translate-y-[3px] active:shadow-[0_1px_0_transparent] disabled:opacity-50 disabled:pointer-events-none",
         variantClasses[variant],
         sizeClasses[size],
         className
@@ -94,7 +95,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           ref={ref}
           id={inputId}
           className={cx(
-            "w-full h-11 rounded-xl border border-line bg-surface px-4 text-sm text-ink transition-colors",
+            "w-full h-11 rounded-xl border-2 border-line bg-surface px-4 text-sm text-ink transition-colors",
             "placeholder:text-inksoft focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
             icon && "pl-10",
             error && "border-red-500 focus:ring-red-500/20",
@@ -133,7 +134,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         ref={ref}
         id={inputId}
         className={cx(
-          "w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink transition-colors",
+          "w-full rounded-xl border-2 border-line bg-surface px-4 py-3 text-sm text-ink transition-colors",
           "placeholder:text-inksoft focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
           error && "border-red-500",
           className
@@ -163,7 +164,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         <select
           ref={ref}
           className={cx(
-            "w-full h-11 appearance-none rounded-xl border border-line bg-surface px-4 pr-10 text-sm text-ink transition-colors",
+            "w-full h-11 appearance-none rounded-xl border-2 border-line bg-surface px-4 pr-10 text-sm text-ink transition-colors",
             "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
             className
           )}
@@ -192,8 +193,8 @@ export function Card({
   return (
     <div
       className={cx(
-        "rounded-2xl border border-line bg-surface shadow-soft",
-        glow && "hover:shadow-lifted hover:-translate-y-0.5 transition-all duration-300",
+        "rounded-2xl border-2 border-line bg-surface shadow-clay clay-inset transition-all duration-300",
+        glow && "hover:shadow-clay-lg hover:-translate-y-1",
         className
       )}
     >

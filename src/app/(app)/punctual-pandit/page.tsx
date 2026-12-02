@@ -396,7 +396,7 @@ export default function PanditPage() {
                               s.status === "completed"
                                 ? "bg-positive"
                                 : s.status === "missed"
-                                  ? "bg-orange-500"
+                                  ? "bg-accent"
                                   : "bg-brand"
                             )}
                           />
@@ -413,7 +413,7 @@ export default function PanditPage() {
                           )}
                           {s.status === "planned" && (
                             <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "missed")} title="Mark missed">
-                              <Icon name="x" size={15} className="text-orange-500" />
+                              <Icon name="x" size={15} className="text-accent" />
                             </Button>
                           )}
                           <Button variant="ghost" size="sm" onClick={() => removeSession(s.id)} title="Delete">

@@ -25,9 +25,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       href={href}
       onClick={() => setMobileOpen(false)}
       className={cx(
-        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+        "flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium transition-all duration-200",
         isActive(href)
-          ? "bg-brand-faint text-brand-strong"
+          ? "bg-brand-faint text-brand-strong shadow-clay clay-inset ring-1 ring-brand/15"
           : "text-inksoft hover:bg-surface2 hover:text-ink"
       )}
     >
@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href={TELEGRAM_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-inksoft transition-colors hover:bg-surface2 hover:text-ink"
+            className="flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium text-inksoft transition-all duration-200 hover:bg-surface2 hover:text-ink"
           >
             <Icon name="telegram" size={19} />
             <span>Telegram Community</span>
@@ -77,14 +77,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             onClick={toggle}
             aria-label="Toggle theme"
-            className="grid h-10 w-10 place-items-center rounded-xl text-inksoft hover:bg-surface2"
+            className="grid h-10 w-10 place-items-center rounded-[var(--radius-btn)] border-2 border-line text-inksoft transition-colors hover:bg-surface2 hover:border-brand/25"
           >
             <Icon name={theme === "dark" ? "sun" : "moon"} size={19} />
           </button>
           <button
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Open menu"
-            className="grid h-10 w-10 place-items-center rounded-xl text-inksoft hover:bg-surface2"
+            className="grid h-10 w-10 place-items-center rounded-[var(--radius-btn)] border-2 border-line text-inksoft transition-colors hover:bg-surface2 hover:border-brand/25"
           >
             <Icon name="menu" size={20} />
           </button>
@@ -95,13 +95,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 right-0 flex w-72 flex-col bg-surface shadow-lifted">
+          <aside className="absolute inset-y-0 right-0 flex w-72 flex-col bg-surface shadow-clay-lg">
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
               <Brand size="sm" />
               <button
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="grid h-9 w-9 place-items-center rounded-lg text-inksoft hover:bg-surface2"
+                className="grid h-9 w-9 place-items-center rounded-[var(--radius-btn)] border-2 border-line text-inksoft transition-colors hover:bg-surface2 hover:border-brand/25"
               >
                 <Icon name="x" size={18} />
               </button>
@@ -137,13 +137,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Inline user strip for guest notice (top-right, desktop) */}
         <div className="pointer-events-none fixed right-5 top-5 z-20 hidden lg:block">
           {isGuest && (
-            <Badge tone="accent" className="pointer-events-auto shadow-soft">
+            <Badge tone="accent" className="pointer-events-auto shadow-clay">
               <Icon name="eye" size={13} /> Guest demo
             </Badge>
           )}
           {!isGuest && user && profile && (
             <div className="pointer-events-auto flex items-center gap-2">
-              <Badge tone="brand" className="shadow-soft">
+              <Badge tone="brand" className="shadow-clay">
                 {profile.full_name?.split(" ")[0] || "Student"}
               </Badge>
             </div>

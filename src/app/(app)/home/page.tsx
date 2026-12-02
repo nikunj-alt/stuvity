@@ -21,8 +21,8 @@ type Progress = Database["stuvity"]["Tables"]["study_progress"]["Row"];
 const QUICK_LINKS = [
   { href: ROUTES.gyani, label: "Gyani Baba", icon: "bot", desc: "AI personal tutor", tone: "from-brand to-brand-strong" },
   { href: ROUTES.pandit, label: "Punctual Pandit", icon: "calendar", desc: "Smart study planner", tone: "from-positive to-positive-strong" },
-  { href: ROUTES.library, label: "Padhaku Corner", icon: "library", desc: "Digital library", tone: "from-orange-500 to-orange-600" },
-  { href: ROUTES.chillama, label: "Chillama", icon: "gamepad", desc: "Break zone", tone: "from-violet-600 to-brand-strong" },
+  { href: ROUTES.library, label: "Padhaku Corner", icon: "library", desc: "Digital library", tone: "from-accent to-secondary" },
+  { href: ROUTES.chillama, label: "Chillama", icon: "gamepad", desc: "Break zone", tone: "from-brand-soft to-brand-strong" },
 ] as const;
 
 function greeting(): string {
@@ -304,7 +304,7 @@ export default function HomePage() {
           <Card className="p-5 shadow-lifted sv-pop">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-sky-500 text-white">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-brand text-white">
                   <Icon name="telegram" size={18} />
                 </span>
                 <p className="font-bold text-ink">StuVity Community</p>
@@ -330,7 +330,7 @@ export default function HomePage() {
       {!telegramOpen && (
         <button
           onClick={() => setTelegramOpen(true)}
-          className="fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center rounded-full bg-sky-500 text-white shadow-lifted transition-transform hover:scale-105"
+          className="fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center rounded-full bg-brand text-white shadow-clay-lg transition-transform hover:scale-105 active:translate-y-[2px]"
           aria-label="Open Telegram community"
         >
           <Icon name="telegram" size={22} />
