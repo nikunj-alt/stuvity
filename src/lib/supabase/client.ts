@@ -10,6 +10,7 @@ export const supabase = createClient<Database>(
   supabaseUrl || "https://placeholder.supabase.co",
   supabaseAnonKey || "placeholder-anon-key",
   {
+    db: { schema: "stuvity" },
     auth: {
       persistSession: isSupabaseConfigured,
       autoRefreshToken: isSupabaseConfigured,
