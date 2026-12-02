@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
-import { Button, Card, Input, Alert, Spinner, cx } from "@/components/ui";
+import { Button, Card, Input, Alert, cx } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { APP_EMAIL } from "@/lib/constants";
 
@@ -15,14 +15,8 @@ const TABS = [
 ] as const;
 
 export default function SettingsPage() {
-  const { user } = useAuth();
   const params = useSearchParams();
   const [tab, setTab] = useState<string>(params.get("tab") || "account");
-
-  useEffect(() => {
-    const t = params.get("tab");
-    if (t) setTab(t);
-  }, [params]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
 import { Button, Card, Select, Spinner, Alert, cx } from "@/components/ui";
@@ -37,9 +36,6 @@ export default function GyaniBabaPage() {
   const [copied, setCopied] = useState<string | null>(null);
   const [selectedMode, setSelectedMode] = useState("easy");
   const [selectedLang, setSelectedLang] = useState("en");
-  const [selectedSubject, setSelectedSubject] = useState("");
-
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   const cls = (profile?.class_level ?? Number(user?.user_metadata?.class_level)) || 0;
   const stream = (profile?.stream as string) || (user?.user_metadata?.stream as string) || "";
@@ -48,11 +44,9 @@ export default function GyaniBabaPage() {
       ? SUBJECTS_BY_CLASS[stream]
       : SUBJECTS_BY_CLASS.core;
 
-  useEffect(() => {
-    if (subjectPool.length && !selectedSubject) {
-      setSelectedSubject(subjectPool[0]);
-    }
-  }, [subjectPool, selectedSubject]);
+  const [selectedSubject, setSelectedSubject] = useState<string>(() => subjectPool[0] ?? "");
+
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -198,7 +192,7 @@ export default function GyaniBabaPage() {
           {configMissing && (
             <Alert tone="warning">
               <span>
-                AI assistant isn't enabled yet. Contact {APP_EMAIL} to set it up.
+                AI assistant isn&apos;t enabled yet. Contact {APP_EMAIL} to set it up.
               </span>
             </Alert>
           )}

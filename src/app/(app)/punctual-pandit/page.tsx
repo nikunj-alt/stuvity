@@ -1,20 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
-import { Button, Card, Input, Select, Alert, Badge, Spinner, cx } from "@/components/ui";
+import { Button, Card, Input, Select, Alert, Spinner, cx } from "@/components/ui";
 import { SUBJECTS_BY_CLASS } from "@/lib/constants";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Session = Database["stuvity"]["Tables"]["study_sessions"]["Row"];
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-function toDateKey(d: Date) {
-  return d.toISOString().slice(0, 10);
-}
 
 // Build the next 7 dates as local day keys (handles timezone via local date).
 function nextWeekDates(): { key: string; label: string; date: Date }[] {
@@ -33,6 +30,7 @@ function nextWeekDates(): { key: string; label: string; date: Date }[] {
 
 export default function PanditPage() {
   const { user, profile, isGuest } = useAuth();
+  const router = useRouter();
   const week = useMemo(() => nextWeekDates(), []);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,7 +60,6 @@ export default function PanditPage() {
 
   const load = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
     const { data } = await supabase
       .from("study_sessions")
       .select("*")
@@ -76,8 +73,25 @@ export default function PanditPage() {
   }, [user, week]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (!user) return;
+    let ignore = false;
+    (async () => {
+      const { data } = await supabase
+        .from("study_sessions")
+        .select("*")
+        .eq("user_id", user.id)
+        .gte("session_date", week[0].key)
+        .lte("session_date", week[6].key)
+        .order("session_date", { ascending: true })
+        .order("start_time", { ascending: true });
+      if (ignore) return;
+      setSessions(data ?? []);
+      setLoading(false);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [user, week]);
 
   function minutesOf(t?: string | null) {
     if (!t) return null;
@@ -258,7 +272,7 @@ export default function PanditPage() {
             This planner saves your personal timetable. Sign in (or create a free account) to plan
             your study week.
           </p>
-          <Button className="mt-5" onClick={() => (window.location.href = "/login")}>
+          <Button className="mt-5" onClick={() => router.push("/login")}>
             Sign in to plan
           </Button>
         </Card>

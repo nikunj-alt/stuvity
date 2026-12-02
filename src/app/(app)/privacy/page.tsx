@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <Card className="p-6 space-y-5 text-sm leading-relaxed text-inksoft">
         <Section title="1. Introduction">
           <p>
-            StuVity ("we", "us") respects your privacy. This policy explains what we collect,
+            StuVity (&quot;we&quot;, &quot;us&quot;) respects your privacy. This policy explains what we collect,
             why we collect it, and the choices you have.
           </p>
         </Section>
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
           <p>
             We use <strong>Supabase</strong> for authentication, database and file storage, and{" "}
             <strong>Google Gemini</strong> for AI tutoring. Your chat messages are sent to Gemini
-            to produce answers. We do not control these services' separate policies.
+            to produce answers. We do not control these services&apos; separate policies.
           </p>
         </Section>
 

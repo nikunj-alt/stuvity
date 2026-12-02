@@ -22,7 +22,7 @@ export default function TermsPage() {
         <Section title="2. Eligibility">
           <p>
             You must be at least 13 years old. Students under 18 should use the app with a parent or
-            guardian's permission.
+            guardian&apos;s permission.
           </p>
         </Section>
 
@@ -38,7 +38,7 @@ export default function TermsPage() {
           <p>You agree not to:</p>
           <ul className="list-disc pl-5 space-y-1">
             <li>Use the service for any unlawful purpose.</li>
-            <li>Attempt to access other users' data or admin functions.</li>
+            <li>Attempt to access other users&apos; data or admin functions.</li>
             <li>Abuse or spam the AI tutor or support system.</li>
             <li>Reverse-engineer, scrape, or disrupt the service.</li>
           </ul>

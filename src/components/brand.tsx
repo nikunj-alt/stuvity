@@ -1,4 +1,4 @@
-import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { APP_TAGLINE } from "@/lib/constants";
 import { cx } from "@/lib/cx";
 
 export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {

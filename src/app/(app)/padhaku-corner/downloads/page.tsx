@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
@@ -11,28 +12,30 @@ type Resource = Database["stuvity"]["Tables"]["resources"]["Row"];
 
 export default function DownloadsPage() {
   const { user, isGuest } = useAuth();
+  const router = useRouter();
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    if (!user) {
-      setLoading(false);
-      return;
-    }
-    const { data } = await supabase
-      .from("resources")
-      .select("*")
-      .eq("published", true)
-      .order("downloads_count", { ascending: false })
-      .limit(50);
-    setResources(data ?? []);
-    setLoading(false);
-  }, [user]);
-
   useEffect(() => {
-    load();
-  }, [load]);
+    let ignore = false;
+    (async () => {
+      const { data } = await (user
+        ? supabase
+            .from("resources")
+            .select("*")
+            .eq("published", true)
+            .order("downloads_count", { ascending: false })
+            .limit(50)
+        : Promise.resolve({ data: null }));
+      if (ignore) return;
+      setResources(data ?? []);
+      setLoading(false);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [user]);
 
   async function download(r: Resource) {
     setDownloading(r.id);
@@ -71,7 +74,7 @@ export default function DownloadsPage() {
           <p className="mt-2 text-sm text-inksoft">
             Sign in to download and save resources to your personal library.
           </p>
-          <Button className="mt-5" onClick={() => (window.location.href = "/login")}>
+          <Button className="mt-5" onClick={() => router.push("/login")}>
             Sign in
           </Button>
         </Card>

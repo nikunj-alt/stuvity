@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { Icon } from "@/components/icons";
 import { Button, Card, Input, Select, Badge, Spinner } from "@/components/ui";
@@ -19,22 +19,24 @@ export default function PadhakuCornerPage() {
   const [downloading, setDownloading] = useState<string | null>(null);
   const [preview, setPreview] = useState<Resource | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    let q = supabase.from("resources").select("*").eq("published", true);
-    if (classFilter) q = q.eq("class_level", Number(classFilter));
-    if (subjectFilter) q = q.eq("subject", subjectFilter);
-    if (typeFilter) q = q.eq("resource_type", typeFilter);
-    if (search) q = q.ilike("title", `%${search}%`);
-    q = q.order("created_at", { ascending: false });
-    const { data } = await q;
-    setResources(data ?? []);
-    setLoading(false);
-  }, [classFilter, subjectFilter, typeFilter, search]);
-
   useEffect(() => {
-    load();
-  }, [load]);
+    let ignore = false;
+    (async () => {
+      let q = supabase.from("resources").select("*").eq("published", true);
+      if (classFilter) q = q.eq("class_level", Number(classFilter));
+      if (subjectFilter) q = q.eq("subject", subjectFilter);
+      if (typeFilter) q = q.eq("resource_type", typeFilter);
+      if (search) q = q.ilike("title", `%${search}%`);
+      q = q.order("created_at", { ascending: false });
+      const { data } = await q;
+      if (ignore) return;
+      setResources(data ?? []);
+      setLoading(false);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [classFilter, subjectFilter, typeFilter, search]);
 
   async function download(r: Resource) {
     setDownloading(r.id);

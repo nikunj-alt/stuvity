@@ -5,6 +5,56 @@ import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Input, Select, Textarea, Badge, Alert, Spinner, EmptyState, cx } from "@/components/ui";
 import { Icon } from "@/components/icons";
 
+type ResourceRow = {
+  id: string;
+  title: string;
+  class_level?: number | null;
+  subject?: string | null;
+  resource_type?: string;
+  downloads_count?: number;
+  published: boolean;
+};
+
+type QuoteItem = {
+  id: string;
+  text: string;
+  author?: string | null;
+  category?: string | null;
+  active: boolean;
+};
+
+type QuoteDraft = {
+  id?: string | null;
+  text?: string;
+  author?: string | null;
+  category?: string | null;
+  active?: boolean;
+};
+
+type Announcement = {
+  id: string;
+  title: string;
+  body?: string | null;
+  published: boolean;
+};
+
+type AnnouncementDraft = {
+  id?: string | null;
+  title?: string;
+  body?: string | null;
+  published?: boolean;
+};
+
+type SupportTicket = {
+  id: string;
+  subject: string;
+  name: string;
+  email: string;
+  category: string;
+  status: string;
+  message: string;
+};
+
 type AdminData = {
   stats: {
     totalStudents: number;
@@ -20,10 +70,10 @@ type AdminData = {
     totalResources: number;
     openSupport: number;
   };
-  resources: any[];
-  support: any[];
-  quotes: any[];
-  announcements: any[];
+  resources: ResourceRow[];
+  support: SupportTicket[];
+  quotes: QuoteItem[];
+  announcements: Announcement[];
 };
 
 const TABS = [
@@ -44,8 +94,6 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     const res = await fetch("/api/admin/stats");
     if (res.status === 403) {
       setForbidden(true);
@@ -63,8 +111,28 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let ignore = false;
+    (async () => {
+      const res = await fetch("/api/admin/stats");
+      if (ignore) return;
+      if (res.status === 403) {
+        setForbidden(true);
+        setLoading(false);
+        return;
+      }
+      if (!res.ok) {
+        setError("Could not load admin data.");
+        setLoading(false);
+        return;
+      }
+      const json = await res.json();
+      setData(json);
+      setLoading(false);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   async function act(action: string, payload: Record<string, unknown> = {}) {
     setNotice(null);
@@ -108,7 +176,14 @@ export default function AdminPage() {
               <span>{error}</span>
             </Alert>
           )}
-          <Button className="mt-3" onClick={load}>
+          <Button
+            className="mt-3"
+            onClick={() => {
+              setError(null);
+              setLoading(true);
+              load();
+            }}
+          >
             Retry
           </Button>
         </Card>
@@ -267,7 +342,7 @@ function Overview({ stats }: { stats: AdminData["stats"] }) {
 
 /* ------------------------------ Resources ------------------------------ */
 
-function Resources({ data, act }: { data: any[]; act: (a: string, p?: any) => Promise<boolean> }) {
+function Resources({ data, act }: { data: ResourceRow[]; act: (a: string, p?: Record<string, unknown>) => Promise<boolean> }) {
   return (
     <Card className="p-5">
       <div className="mb-3 flex items-center justify-between">
@@ -322,8 +397,8 @@ function Resources({ data, act }: { data: any[]; act: (a: string, p?: any) => Pr
 
 /* ------------------------------ Quotes ------------------------------ */
 
-function Quotes({ data, act }: { data: any[]; act: (a: string, p?: any) => Promise<boolean> }) {
-  const [editing, setEditing] = useState<any | null>(null);
+function Quotes({ data, act }: { data: QuoteItem[]; act: (a: string, p?: Record<string, unknown>) => Promise<boolean> }) {
+  const [editing, setEditing] = useState<QuoteDraft | null>(null);
   const [text, setText] = useState("");
   const [author, setAuthor] = useState("");
   const [category, setCategory] = useState("");
@@ -337,7 +412,7 @@ function Quotes({ data, act }: { data: any[]; act: (a: string, p?: any) => Promi
     setActive(true);
   }
 
-  function startEdit(q: any) {
+  function startEdit(q: QuoteItem) {
     setEditing(q);
     setText(q.text);
     setAuthor(q.author || "");
@@ -415,8 +490,8 @@ function Quotes({ data, act }: { data: any[]; act: (a: string, p?: any) => Promi
 
 /* ------------------------------ Announcements ------------------------------ */
 
-function Announcements({ data, act }: { data: any[]; act: (a: string, p?: any) => Promise<boolean> }) {
-  const [editing, setEditing] = useState<any | null>(null);
+function Announcements({ data, act }: { data: Announcement[]; act: (a: string, p?: Record<string, unknown>) => Promise<boolean> }) {
+  const [editing, setEditing] = useState<AnnouncementDraft | null>(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [published, setPublished] = useState(true);
@@ -428,7 +503,7 @@ function Announcements({ data, act }: { data: any[]; act: (a: string, p?: any) =
     setPublished(true);
   }
 
-  function startEdit(a: any) {
+  function startEdit(a: Announcement) {
     setEditing(a);
     setTitle(a.title);
     setBody(a.body || "");
@@ -505,7 +580,7 @@ function Announcements({ data, act }: { data: any[]; act: (a: string, p?: any) =
 
 /* ------------------------------ Support ------------------------------ */
 
-function Support({ data, act }: { data: any[]; act: (a: string, p?: any) => Promise<boolean> }) {
+function Support({ data, act }: { data: SupportTicket[]; act: (a: string, p?: Record<string, unknown>) => Promise<boolean> }) {
   const open = data.filter((s) => s.status === "open");
   return (
     <Card className="p-5">

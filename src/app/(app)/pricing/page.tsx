@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Badge, Spinner, Alert, cx } from "@/components/ui";
@@ -12,7 +13,8 @@ type Sub = Database["stuvity"]["Tables"]["subscriptions"]["Row"];
 type Event = Database["stuvity"]["Tables"]["subscription_events"]["Row"];
 
 export default function PricingPage() {
-  const { user, isGuest, loading } = useAuth();
+  const { user, loading } = useAuth();
+  const router = useRouter();
   const [period, setPeriod] = useState<"monthly" | "yearly">("yearly");
   const [sub, setSub] = useState<Sub | null>(null);
   const [events, setEvents] = useState<Event[]>([]);
@@ -23,6 +25,7 @@ export default function PricingPage() {
 
   const load = useCallback(async () => {
     if (!user) {
+      await Promise.resolve();
       setSubLoading(false);
       return;
     }
@@ -40,8 +43,28 @@ export default function PricingPage() {
   }, [user]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let ignore = false;
+    (async () => {
+      if (user) {
+        const res = await fetch("/api/subscription");
+        const data = await res.json().catch(() => ({}));
+        if (ignore) return;
+        setSub(data.sub ?? null);
+        const { data: ev } = await supabase
+          .from("subscription_events")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("occurred_at", { ascending: false })
+          .limit(10);
+        if (ignore) return;
+        setEvents(ev ?? []);
+      }
+      setSubLoading(false);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [user]);
 
   async function act(action: "subscribe" | "cancel", plan?: string) {
     setBusy(true);
@@ -170,7 +193,7 @@ export default function PricingPage() {
 
               <div className="mt-6">
                 {!user ? (
-                  <Button className="w-full" size="lg" onClick={() => (window.location.href = "/register")}>
+                  <Button className="w-full" size="lg" onClick={() => router.push("/register")}>
                     Sign up to get {plan.name}
                   </Button>
                 ) : isCurrent ? (

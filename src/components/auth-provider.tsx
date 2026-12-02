@@ -34,13 +34,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isGuest, setIsGuest] = useState(false);
+  const [isGuest, setIsGuest] = useState(() => isGuestMode());
 
   const refreshProfile = useCallback(async () => {
-    if (!user) {
-      setProfile(null);
-      return;
-    }
+    if (!user) return;
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
@@ -51,8 +48,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   useEffect(() => {
-    setIsGuest(isGuestMode());
-
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
@@ -74,10 +69,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (user) {
-      refreshProfile();
-    }
-  }, [user, refreshProfile]);
+    if (!user) return;
+    let ignore = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+      if (ignore) return;
+      if (!error && data) setProfile(data);
+      else setProfile(null);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [user]);
 
   const startGuestSession = useCallback(() => {
     startGuest();

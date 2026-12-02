@@ -7,15 +7,8 @@ import {
   MAX_REQUEST_CHARS,
   MAX_MESSAGES,
   RATE_LIMIT_MAX,
-  RATE_LIMIT_WINDOW_MS,
 } from "@/lib/gemini/config";
 import { appendUsage, getRateLimitInfo } from "@/lib/gemini/usage";
-
-async function isAdmin() {
-  const supabase = await createClient();
-  const { data } = await supabase.rpc("is_admin");
-  return data === true;
-}
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -92,7 +85,6 @@ export async function POST(req: Request) {
     });
 
     if (!geminiRes.ok) {
-      const errText = await geminiRes.text().catch(() => "");
       return NextResponse.json(
         { error: `AI service error (${geminiRes.status})` },
         { status: 502 }

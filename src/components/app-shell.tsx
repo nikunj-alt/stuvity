@@ -2,18 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useAuth } from "./auth-provider";
 import { useTheme } from "./theme-provider";
 import { Brand } from "./brand";
 import { Icon } from "./icons";
-import { Badge, Button, cx } from "./ui";
+import { Badge, cx } from "./ui";
 import { MAIN_NAV, ROUTES, TELEGRAM_URL } from "@/lib/constants";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { isGuest, profile, signOut, user } = useAuth();
+  const { isGuest, profile, user } = useAuth();
   const { theme, toggle } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 

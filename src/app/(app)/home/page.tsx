@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
-import { Badge, Button, Card, SectionTitle, Spinner, cx } from "@/components/ui";
+import { Button, Card, SectionTitle, Spinner, cx } from "@/components/ui";
 import {
   ROUTES,
   TELEGRAM_URL,
@@ -49,53 +49,56 @@ export default function HomePage() {
   const today = new Date();
   const todayKey = today.toISOString().slice(0, 10);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-
-    // Quote
-    const { data: quotes } = await supabase
-      .from("daily_quotes")
-      .select("*")
-      .eq("active", true)
-      .limit(60);
-    if (quotes?.length) {
-      const dayIndex = Math.floor(Date.now() / 86400000);
-      setQuote(quotes[dayIndex % quotes.length]);
-    }
-
-    // Library (latest)
-    const { data: res } = await supabase
-      .from("resources")
-      .select("*")
-      .eq("published", true)
-      .order("created_at", { ascending: false })
-      .limit(4);
-    setResources(res ?? []);
-
-    // Personal data (only when authenticated)
-    if (user) {
-      const { data: sess } = await supabase
-        .from("study_sessions")
-        .select("*")
-        .eq("session_date", todayKey)
-        .order("start_time", { ascending: true });
-      setSessions(sess ?? []);
-
-      const { data: prog } = await supabase
-        .from("study_progress")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("progress_date", todayKey)
-        .maybeSingle();
-      setProgress(prog ?? null);
-    }
-
-    setLoading(false);
-  }, [user, todayKey]);
-
   useEffect(() => {
-    load();
-  }, [load]);
+    let ignore = false;
+    (async () => {
+      // Quote
+      const { data: quotes } = await supabase
+        .from("daily_quotes")
+        .select("*")
+        .eq("active", true)
+        .limit(60);
+      if (ignore) return;
+      if (quotes?.length) {
+        const dayIndex = Math.floor(Date.now() / 86400000);
+        setQuote(quotes[dayIndex % quotes.length]);
+      }
+
+      // Library (latest)
+      const { data: res } = await supabase
+        .from("resources")
+        .select("*")
+        .eq("published", true)
+        .order("created_at", { ascending: false })
+        .limit(4);
+      if (ignore) return;
+      setResources(res ?? []);
+
+      // Personal data (only when authenticated)
+      if (user) {
+        const { data: sess } = await supabase
+          .from("study_sessions")
+          .select("*")
+          .eq("session_date", todayKey)
+          .order("start_time", { ascending: true });
+        if (ignore) return;
+        setSessions(sess ?? []);
+
+        const { data: prog } = await supabase
+          .from("study_progress")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("progress_date", todayKey)
+          .maybeSingle();
+        if (ignore) return;
+        setProgress(prog ?? null);
+      }
+      setLoading(false);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [user, todayKey]);
 
   const completedToday = sessions.filter((s) => s.status === "completed").length;
   const pct = sessions.length
