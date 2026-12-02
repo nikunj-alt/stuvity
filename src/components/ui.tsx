@@ -14,15 +14,19 @@ type Variant = "primary" | "positive" | "accent" | "gradient" | "ghost" | "outli
 type Size = "sm" | "md" | "lg";
 
 const variantClasses: Record<Variant, string> = {
-  // Clay: solid fill + a thicker supporting "edge" shadow that collapses on press.
-  primary: "bg-brand text-white hover:bg-brand-strong shadow-[0_4px_0_var(--sv-primary-strong)]",
-  positive: "bg-positive text-white hover:bg-positive-strong shadow-[0_4px_0_var(--sv-green-strong)]",
-  accent: "bg-accent text-white hover:brightness-95 shadow-[0_4px_0_rgb(194_65_12)]",
-  // Editorial gradient: brand→emerald, reads as the flagship action button.
+  // Modern tactile pills with subtle glow & depth.
+  primary:
+    "sv-shimmer-hover bg-brand text-white hover:bg-brand-strong shadow-[0_4px_0_var(--sv-primary-strong),0_10px_24px_-6px_var(--sv-primary)]",
+  positive:
+    "sv-shimmer-hover bg-positive text-white hover:bg-positive-strong shadow-[0_4px_0_var(--sv-green-strong),0_10px_24px_-6px_var(--sv-green)]",
+  accent:
+    "sv-shimmer-hover bg-accent text-white hover:brightness-105 shadow-[0_4px_0_rgb(194_65_12)]",
+  // Editorial gradient: animated brand→emerald flagship button.
   gradient:
-    "bg-gradient-to-r from-brand via-brand-soft to-positive text-white hover:brightness-110 shadow-[0_4px_0_var(--sv-green-strong)]",
-  outline: "border-2 border-line shadow-[0_2px_0_var(--sv-line)] hover:bg-surface2 text-ink",
-  ghost: "text-ink hover:bg-surface2",
+    "sv-shimmer-hover sv-gradient-flow bg-gradient-to-r from-brand via-brand-soft to-positive text-white hover:brightness-110 shadow-[0_4px_0_var(--sv-green-strong),0_12px_28px_-6px_var(--sv-primary)]",
+  outline:
+    "border border-line bg-surface/75 backdrop-blur-md shadow-[0_2px_0_var(--sv-line)] hover:bg-surface2 hover:border-brand/40 text-ink",
+  ghost: "text-ink hover:bg-surface2/80",
   danger: "bg-red-600 text-white hover:bg-red-700 shadow-[0_4px_0_rgb(153_27_27)]",
 };
 
@@ -189,21 +193,24 @@ export function Card({
   className,
   glow,
   glass,
+  style,
 }: {
   children: ReactNode;
   className?: string;
   glow?: boolean;
   glass?: boolean;
+  style?: React.CSSProperties;
 }) {
   return (
     <div
+      style={style}
       className={cx(
-        "rounded-2xl border-2 transition-all duration-300",
-        // Glass surface wins over the solid surface when requested.
+        "rounded-2xl border transition-all duration-300",
         glass
-          ? "glass-card border-transparent"
-          : "border-line bg-surface shadow-clay clay-inset",
-        glow && "hover:shadow-clay-lg hover:-translate-y-1",
+          ? "glass-card shadow-clay"
+          : "border-line bg-surface/85 backdrop-blur-xl shadow-clay clay-inset",
+        glow &&
+          "hover:shadow-clay-lg hover:-translate-y-1 hover:border-brand/45",
         className
       )}
     >
@@ -213,12 +220,12 @@ export function Card({
 }
 
 const badgeTones = {
-  brand: "bg-brand-faint text-brand-strong",
-  positive: "bg-emerald-100 text-emerald-700",
-  accent: "bg-accent-soft text-orange-700",
-  yellow: "bg-yellow-100 text-yellow-800",
-  neutral: "bg-surface2 text-inksoft",
-  danger: "bg-red-100 text-red-700",
+  brand: "bg-brand-faint text-brand dark:text-brand-soft border border-brand/20",
+  positive: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25",
+  accent: "bg-accent-soft text-orange-700 dark:text-orange-300 border border-accent/25",
+  yellow: "bg-yellow-500/15 text-yellow-800 dark:text-yellow-300 border border-yellow-500/25",
+  neutral: "bg-surface2 text-inksoft border border-line",
+  danger: "bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/25",
   dark: "bg-brand text-white",
 };
 
@@ -256,10 +263,10 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 const alertTones = {
-  info: "bg-brand-faint text-brand-strong border-brand/20",
-  success: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  warning: "bg-amber-50 text-amber-800 border-amber-200",
-  error: "bg-red-50 text-red-800 border-red-200",
+  info: "bg-brand-faint text-brand dark:text-brand-soft border-brand/25",
+  success: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-200 border-emerald-500/30",
+  warning: "bg-amber-500/12 text-amber-800 dark:text-amber-200 border-amber-500/30",
+  error: "bg-red-500/12 text-red-800 dark:text-red-200 border-red-500/30",
 };
 
 export function Alert({

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { getAuthRedirectUrl, isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { Button, Card, Input, Select, Alert } from "@/components/ui";
 import { CLASSES, STREAMS, PREFERRED_LANGUAGES, APP_EMAIL } from "@/lib/constants";
 
@@ -58,6 +58,7 @@ export default function RegisterPage() {
       email: form.email,
       password: form.password,
       options: {
+        emailRedirectTo: getAuthRedirectUrl("/auth/callback?next=/onboarding"),
         data: {
           full_name: form.full_name.trim(),
           class_level: cls,

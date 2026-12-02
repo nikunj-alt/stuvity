@@ -1,15 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { useRouter, useSearchParams } from "next/navigation";
+import { getAuthRedirectUrl, isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Input, Alert, Spinner } from "@/components/ui";
 import { APP_EMAIL } from "@/lib/constants";
 
 export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid place-items-center py-20">
+          <Spinner />
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
+  );
+}
+
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackError = searchParams.get("error");
   const { startGuestSession, user, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,7 +78,7 @@ export default function LoginPage() {
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/home`,
+        redirectTo: getAuthRedirectUrl("/auth/callback?next=/home"),
       },
     });
     setOauthBusy(false);
@@ -82,9 +98,9 @@ export default function LoginPage() {
           <p className="mt-1 text-sm text-inksoft">Sign in to continue your study streak.</p>
         </div>
 
-        {error && (
+        {(error || callbackError) && (
           <Alert tone="error" className="mb-4">
-            <span>{error}</span>
+            <span>{error || callbackError}</span>
           </Alert>
         )}
 
@@ -112,7 +128,7 @@ export default function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <Button type="submit" className="w-full" size="lg" loading={busy}>
+          <Button type="submit" variant="gradient" className="w-full" size="lg" loading={busy}>
             Sign in
           </Button>
         </form>

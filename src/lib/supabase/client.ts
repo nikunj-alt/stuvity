@@ -8,6 +8,25 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
 /**
+ * Returns the canonical callback URL for Supabase Auth redirects.
+ * Uses the current origin during local dev so localhost testing does not bounce
+ * to production, and pins deployed environments to NEXT_PUBLIC_APP_URL.
+ */
+export function getAuthRedirectUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  if (typeof window !== "undefined") {
+    const { hostname, origin } = window.location;
+    if (hostname === "localhost" || hostname === "127.0.0.1") {
+      return `${origin}${normalizedPath}`;
+    }
+    const canonical = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+    return `${canonical || origin}${normalizedPath}`;
+  }
+  const canonical = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "";
+  return `${canonical}${normalizedPath}`;
+}
+
+/**
  * Browser-side Supabase client.
  *
  * Uses @supabase/ssr's createBrowserClient so the auth session is mirrored

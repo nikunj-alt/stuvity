@@ -15,7 +15,7 @@ export function CanonicalOriginGuard() {
     const canonical = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
     if (!canonical) return;
 
-    const { hostname, port } = window.location;
+    const { hostname, pathname, search, hash } = window.location;
     const canonicalHost = new URL(canonical).hostname;
     const isLocalhost =
       hostname === "localhost" || hostname === "127.0.0.1";
@@ -25,7 +25,7 @@ export function CanonicalOriginGuard() {
     // dev. Re-apply the same heuristic the edge middleware uses, so a cached
     // bundle (which bypasses the middleware) still lands on production.
     if (!isLocalhost && !isCanonical) {
-      window.location.replace(canonical + window.location.pathname);
+      window.location.replace(`${canonical}${pathname}${search}${hash}`);
     }
   }, []);
 

@@ -161,15 +161,23 @@ export default function PricingPage() {
 
       {/* Plans */}
       <div className="grid gap-6 md:grid-cols-2">
-        {PLANS.map((plan) => {
+        {PLANS.map((plan, idx) => {
           const price = period === "yearly" ? plan.yearly : plan.monthly;
           const isCurrent =
             (plan.id === "free" && !isPro) || (plan.id === "pro" && isPro);
           return (
-            <Card key={plan.id} glow={plan.id === "pro"} className={cx("flex flex-col p-7", plan.id === "pro" && "border-brand/40")}>
+            <Card
+              key={plan.id}
+              glow
+              style={{ "--stagger-index": idx } as React.CSSProperties}
+              className={cx(
+                "sv-stagger flex flex-col p-7",
+                plan.id === "pro" && "gradient-border shadow-clay-lg"
+              )}
+            >
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-extrabold text-ink">{plan.name}</h2>
+                  <h2 className="font-display text-xl font-extrabold text-ink">{plan.name}</h2>
                   <p className="mt-1 text-sm text-inksoft">{plan.tagline}</p>
                 </div>
                 {plan.id === "pro" && <Badge tone="brand">Popular</Badge>}
@@ -196,7 +204,12 @@ export default function PricingPage() {
 
               <div className="mt-6">
                 {!user ? (
-                  <Button className="w-full" size="lg" onClick={() => router.push("/register")}>
+                  <Button
+                    className="w-full"
+                    size="lg"
+                    variant={plan.id === "pro" ? "gradient" : "outline"}
+                    onClick={() => router.push("/register")}
+                  >
                     Sign up to get {plan.name}
                   </Button>
                 ) : isCurrent ? (
@@ -207,7 +220,7 @@ export default function PricingPage() {
                   <Button
                     className="w-full"
                     size="lg"
-                    variant={plan.id === "pro" ? "primary" : "outline"}
+                    variant={plan.id === "pro" ? "gradient" : "outline"}
                     loading={busy}
                     onClick={() => act("subscribe", plan.id)}
                   >

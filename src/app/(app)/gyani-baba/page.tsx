@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
-import { Button, Card, Select, Spinner, Alert, cx } from "@/components/ui";
+import { Button, Card, Select, Alert, cx } from "@/components/ui";
 import { SUBJECTS_BY_CLASS, LEARNING_MODES, PREFERRED_LANGUAGES, APP_EMAIL } from "@/lib/constants";
 import { guestId } from "@/lib/guest";
 
@@ -153,13 +153,13 @@ export default function GyaniBabaPage() {
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.map((m, i) => (
-            <div key={i} className={cx("flex", m.role === "user" ? "justify-end" : "justify-start")}>
+            <div key={i} className={cx("sv-pop flex", m.role === "user" ? "justify-end" : "justify-start")}>
               <div
                 className={cx(
-                  "max-w-[85%] rounded-2xl px-4 py-3 text-sm",
+                  "max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-sm",
                   m.role === "user"
-                    ? "bg-brand text-white rounded-br-sm"
-                    : "bg-surface2 text-ink border border-line rounded-bl-sm"
+                    ? "bg-gradient-to-br from-brand to-brand-strong text-white rounded-br-sm"
+                    : "bg-surface2/90 text-ink border border-line rounded-bl-sm backdrop-blur-md"
                 )}
               >
                 <p className="whitespace-pre-wrap">{m.content}</p>
@@ -167,7 +167,7 @@ export default function GyaniBabaPage() {
                   <div className="mt-2 flex items-center gap-2">
                     <button
                       onClick={() => copy(m.content)}
-                      className="flex items-center gap-1 text-xs text-inksoft hover:text-brand"
+                      className="flex items-center gap-1 text-xs text-inksoft transition-colors hover:text-brand"
                     >
                       <Icon name={copied === m.content ? "check" : "copy"} size={13} />
                       {copied === m.content ? "Copied" : "Copy"}
@@ -178,9 +178,13 @@ export default function GyaniBabaPage() {
             </div>
           ))}
           {busy && (
-            <div className="flex justify-start">
-              <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface2 px-4 py-3">
-                <Spinner />
+            <div className="sv-pop flex justify-start">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface2/90 px-4 py-3 backdrop-blur-md">
+                <span className="flex items-center gap-1">
+                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-brand" />
+                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-brand [animation-delay:0.2s]" />
+                  <span className="sv-typing-dot h-2 w-2 rounded-full bg-positive [animation-delay:0.4s]" />
+                </span>
                 <span className="text-sm text-inksoft">Gyani Baba is thinking…</span>
               </div>
             </div>

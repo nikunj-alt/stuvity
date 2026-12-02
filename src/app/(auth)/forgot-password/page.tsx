@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { getAuthRedirectUrl, isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { Button, Card, Input, Alert } from "@/components/ui";
 import { APP_EMAIL } from "@/lib/constants";
 
@@ -23,7 +23,9 @@ export default function ForgotPasswordPage() {
     setBusy(true);
     setState("idle");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/settings?tab=password`,
+      redirectTo: getAuthRedirectUrl(
+        `/auth/callback?next=${encodeURIComponent("/settings?tab=password")}`
+      ),
     });
     setBusy(false);
     if (error) {

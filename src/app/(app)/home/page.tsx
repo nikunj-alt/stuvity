@@ -162,30 +162,33 @@ export default function HomePage() {
 
           {/* Progress cards */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Card className="p-4">
+            <Card glow className="sv-stagger p-4" style={{ "--stagger-index": 0 } as React.CSSProperties}>
               <p className="text-xs font-medium uppercase tracking-wide text-inksoft">Today&apos;s progress</p>
               <div className="mt-2 flex items-end gap-2">
                 <span className="text-2xl font-extrabold text-ink">{pct}%</span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
-                <div className="h-full rounded-full bg-gradient-to-r from-brand to-positive" style={{ width: `${pct}%` }} />
+                <div
+                  className="sv-gradient-flow h-full rounded-full bg-gradient-to-r from-brand via-brand-soft to-positive transition-all duration-700 ease-out"
+                  style={{ width: `${pct}%` }}
+                />
               </div>
             </Card>
-            <Card className="p-4">
+            <Card glow className="sv-stagger p-4" style={{ "--stagger-index": 1 } as React.CSSProperties}>
               <p className="text-xs font-medium uppercase tracking-wide text-inksoft">Sessions</p>
               <p className="mt-2 text-2xl font-extrabold text-ink">
                 {completedToday}<span className="text-sm font-medium text-inksoft">/{sessions.length}</span>
               </p>
               <p className="mt-1 text-xs text-inksoft">completed today</p>
             </Card>
-            <Card className="p-4">
+            <Card glow className="sv-stagger p-4" style={{ "--stagger-index": 2 } as React.CSSProperties}>
               <p className="text-xs font-medium uppercase tracking-wide text-inksoft">Streak</p>
               <p className="mt-2 text-2xl font-extrabold text-ink">
                 {progress?.streak ?? 0}<span className="text-sm font-medium text-inksoft"> days</span>
               </p>
               <p className="mt-1 text-xs text-inksoft">keep it going 🔥</p>
             </Card>
-            <Card className="p-4">
+            <Card glow className="sv-stagger p-4" style={{ "--stagger-index": 3 } as React.CSSProperties}>
               <p className="text-xs font-medium uppercase tracking-wide text-inksoft">Study time today</p>
               <p className="mt-2 text-2xl font-extrabold text-ink">
                 {progress?.total_minutes ?? 0}<span className="text-sm font-medium text-inksoft"> min</span>
@@ -243,18 +246,18 @@ export default function HomePage() {
           <section>
             <SectionTitle title="Quick access" subtitle="Your favourite modules" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {QUICK_LINKS.map((q) => (
-                <Link key={q.href} href={q.href}>
+              {QUICK_LINKS.map((q, idx) => (
+                <Link key={q.href} href={q.href} style={{ "--stagger-index": idx } as React.CSSProperties} className="sv-stagger block">
                   <Card glow className="group p-5">
                     <span
                       className={cx(
-                        "inline-grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br text-white",
+                        "inline-grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br text-white shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3",
                         q.tone
                       )}
                     >
                       <Icon name={q.icon} size={20} />
                     </span>
-                    <p className="mt-3 font-bold text-ink group-hover:text-brand">{q.label}</p>
+                    <p className="mt-3 font-bold text-ink transition-colors group-hover:text-brand">{q.label}</p>
                     <p className="text-xs text-inksoft">{q.desc}</p>
                   </Card>
                 </Link>

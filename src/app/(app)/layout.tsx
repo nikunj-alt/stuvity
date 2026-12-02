@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { AppShell } from "@/components/app-shell";
 import { Brand } from "@/components/brand";
+import { PageBackdrop } from "@/components/page-backdrop";
 import { Spinner } from "@/components/ui";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -18,9 +19,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-warm">
-        <div className="flex flex-col items-center gap-4">
-          <Brand size="lg" />
+      <div className="relative grid min-h-screen place-items-center">
+        <PageBackdrop />
+        <div className="sv-pop flex flex-col items-center gap-4 rounded-3xl border border-line bg-surface/75 px-10 py-8 shadow-clay-lg backdrop-blur-xl">
+          <div className="sv-float">
+            <Brand size="lg" />
+          </div>
           <Spinner className="h-6 w-6" />
         </div>
       </div>
