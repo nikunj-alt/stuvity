@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StuVity — Study With Velocity
+
+An AI-powered study studio built for Indian students in **Classes 8–12**, bringing together a personal AI tutor, conflict-free weekly study planner, digital resource library, and mindful break zone in one Next.js + Supabase application.
+
+**Live URL:** https://stuvity.vercel.app
+
+---
+
+## Key Features
+
+- **Home Studio (`/home`):** Daily progress snapshot, active study streak, today's timetable, daily inspirational quote, recent resources, and `⌘K` quick-jump command palette.
+- **Gyani Baba (`/gyani-baba`):** AI study partner powered by the Google Gemini API (`/api/gyani`) with 5 learning modes (`Easy Explanation`, `Detailed Learning`, `Exam Preparation`, `Quick Revision`, `Practice`), English/Hindi support, class/stream context, and per-user rate limiting.
+- **Punctual Pandit (`/punctual-pandit`):** Conflict-free 7-day study planner with manual session creation, overlap detection, auto-generated weekly schedules, and completion tracking.
+- **Padhaku Corner (`/padhaku-corner` & `/padhaku-corner/downloads`):** Filterable digital library of notes, chapter summaries, worksheets, and sample papers backed by Supabase Storage (`stuvity-books`).
+- **Chillama (`/chillama`):** Dedicated break lounge with external movie and anime destinations.
+- **Pricing (`/pricing`):** Free and Pro plan comparison with subscription history (`/api/subscription`).
+- **Auth & Guest Demo (`/login`, `/register`, `/forgot-password`, `/onboarding`, `/auth/callback`):** Email/password auth, Google OAuth via server-side PKCE callback (`/auth/callback`), and a zero-signup Guest Demo mode.
+- **Admin Console (`/admin`):** Role-guarded dashboard (`/api/admin`, `/api/admin/stats`) for managing resources, daily quotes, announcements, and support tickets.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js `16.4.6` (App Router, Turbopack, Cache Components) & React `19.3.0`
+- **Language & Styling:** TypeScript `5`, Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`)
+- **Typography & Themes:** `Bricolage Grotesque`, `Inter`, `Cormorant Garamond`, and `JetBrains Mono` with 3 studio themes (`Sage Oat`, `Forest Night`, `Warm Linen`) and custom per-route backdrops in `public/backdrops/`
+- **Backend & Auth:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) in the `stuvity` Postgres schema with Row Level Security
+- **AI:** Google Gemini REST API (`GEMINI_API_KEY`, `GEMINI_MODEL`)
+- **Hosting:** Vercel (`stuvity.vercel.app`)
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── (auth)/          # /login, /register, /forgot-password, /onboarding
+│   ├── (app)/           # /home, /gyani-baba, /punctual-pandit, /padhaku-corner,
+│   │                    # /chillama, /pricing, /profile, /settings, /support, /admin, ...
+│   ├── auth/callback/   # Server-side PKCE OAuth / email redirect callback
+│   └── api/             # /api/gyani, /api/resource-download, /api/subscription, /api/admin
+├── components/          # AppShell, Footer, PageBackdrop, ThemeProvider, ThemeSwitcher, UI primitives
+├── lib/
+│   ├── gemini/          # Gemini config & usage/rate-limit helpers
+│   ├── supabase/        # Browser & server SSR clients + generated DB types
+│   └── constants.ts
+└── middleware.ts        # Canonical production host redirect
+supabase/
+└── migrations/
+    └── 20261202000000_stuvity_schema.sql
+```
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env.local` and fill in your credentials:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
 
-## Learn More
+> Leave `GEMINI_API_KEY` empty to run in demo mode without AI responses (`503` unconfigured state handled gracefully in UI).
 
-To learn more about Next.js, take a look at the following resources:
+### 3. Set up Supabase
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Apply `supabase/migrations/20261202000000_stuvity_schema.sql` to your Supabase project (creates the `stuvity` schema, tables, triggers, RLS policies, and `stuvity-books` bucket).
+2. In **Supabase Dashboard → Authentication → URL Configuration**, set:
+   - **Site URL:** `https://stuvity.vercel.app` (or `http://localhost:3000` for local-only dev)
+   - **Redirect URLs:** `https://stuvity.vercel.app/**` and `http://localhost:3000/**`
+3. Enable the **Google** provider under **Authentication → Providers** if using Google OAuth.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 4. Grant Admin Access
 
-## Deploy on Vercel
+To promote an existing user to admin, run in the Supabase SQL Editor:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sql
+update stuvity.profiles
+set role = 'admin'
+where email = 'your-email@example.com';
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Scripts
+
+```bash
+npm run dev     # Start local development server at http://localhost:3000
+npm run build   # Build production bundle
+npm run start   # Start production server
+npm run lint    # Run ESLint
+```
+
+---
+
+## Deployment
+
+Deploy to Vercel with the environment variables from `.env.example` configured for Production and Preview. Connect the GitHub repository under **Vercel Project Settings → Git** to enable automatic deployments on push to `main`.
