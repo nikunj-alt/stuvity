@@ -99,20 +99,22 @@ export default function DownloadsPage() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {resources.map((r) => (
-            <Card key={r.id} className="flex items-center gap-3 p-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-faint text-brand">
-                <Icon name="document" size={18} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-ink">{r.title}</p>
-                <div className="mt-0.5 flex items-center gap-2">
-                  <p className="truncate text-xs text-inksoft">
-                    Class {r.class_level} · {r.subject || "General"}
-                  </p>
-                  <Badge tone="neutral">{r.downloads_count} ⬇</Badge>
+            <Card key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-faint text-brand">
+                  <Icon name="document" size={18} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-ink">{r.title}</p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                    <p className="truncate text-xs text-inksoft">
+                      Class {r.class_level} · {r.subject || "General"}
+                    </p>
+                    <Badge tone="neutral">{r.downloads_count} ⬇</Badge>
+                  </div>
                 </div>
               </div>
-              <Button size="sm" variant="outline" onClick={() => download(r)} loading={downloading === r.id} icon="download">
+              <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={() => download(r)} loading={downloading === r.id} icon="download">
                 Download
               </Button>
             </Card>

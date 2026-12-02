@@ -217,7 +217,13 @@ html.dark .glass-strong {
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   max-width: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+[data-device="phone"] body {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {

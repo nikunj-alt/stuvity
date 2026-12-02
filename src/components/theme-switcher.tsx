@@ -19,7 +19,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
         aria-expanded={open}
         className={cx(
           "flex cursor-pointer items-center gap-2 rounded-full border border-black/10 dark:border-white/15 bg-white/65 dark:bg-white/10 text-ink transition-all hover:bg-white dark:hover:bg-white/15",
-          compact ? "h-10 w-10 justify-center" : "h-10 w-full px-3.5 text-xs font-medium"
+          compact ? "h-9 w-9 sm:h-10 sm:w-10 justify-center" : "h-10 w-full px-3.5 text-xs font-medium"
         )}
       >
         <Icon name={isDark ? "moon" : "sun"} size={15} className="text-tea shrink-0" />

@@ -42,6 +42,7 @@ const paths: Record<string, string> = {
   alert: "M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z",
   refresh: "M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4",
   chevronDown: "m6 9 6 6 6-6",
+  chevronUp: "m18 15-6-6-6 6",
   crown: "M3 7l4 3 5-6 5 6 4-3-2 11H5L3 7Zm4 14h10",
   film: "M3 5h18v14H3zM7 5v14M17 5v14M3 9h4m0 6h4m4 0h4m-4-6h4M3 15h4M7 9h4m4 0h4",
   tv: "M3 6h18v12H3zM8 3h8",

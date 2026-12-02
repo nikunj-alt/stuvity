@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { Button, Card, Select, Alert, cx } from "@/components/ui";
 import { SUBJECTS_BY_CLASS, LEARNING_MODES, PREFERRED_LANGUAGES, APP_EMAIL } from "@/lib/constants";
 import { guestId } from "@/lib/guest";
+import { useDevice } from "@/lib/use-device";
 
 interface Msg {
   role: "user" | "assistant";
@@ -22,6 +23,8 @@ const SUGGESTIONS = [
 
 export default function GyaniBabaPage() {
   const { profile, isGuest, user } = useAuth();
+  const { isPhone } = useDevice();
+  const [settingsOpenMobile, setSettingsOpenMobile] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "assistant",
@@ -129,22 +132,22 @@ export default function GyaniBabaPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-7.5rem)] flex-col gap-4 lg:flex-row">
+    <div className="flex min-h-0 flex-col gap-4 lg:h-[calc(100vh-7.5rem)] lg:flex-row">
       {/* Chat panel */}
-      <Card className="flex min-h-0 flex-1 flex-col p-0">
+      <Card className="flex h-[64dvh] min-h-[420px] flex-1 flex-col p-0 lg:h-auto lg:min-h-0">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-          <div className="flex items-center gap-3">
-            <span className="relative grid h-10 w-10 place-items-center rounded-full bg-leaf-deep text-white shadow-soft">
-              <Icon name="bot" size={19} />
+        <div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-line px-3.5 py-3 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <span className="relative grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-full bg-leaf-deep text-white shadow-soft">
+              <Icon name="bot" size={18} />
               <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-kraft" />
             </span>
-            <div>
-              <p className="font-display font-semibold text-ink">Gyani Baba</p>
-              <p className="text-xs text-moss">Study partner · Online</p>
+            <div className="min-w-0">
+              <p className="truncate font-display font-semibold text-ink">Gyani Baba</p>
+              <p className="truncate text-xs text-moss">Study partner · Online</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Button variant="outline" size="sm" onClick={clearChat} icon="refresh">
               New chat
             </Button>
@@ -205,25 +208,25 @@ export default function GyaniBabaPage() {
         </div>
 
         {/* Input */}
-        <div className="border-t border-line p-4">
+        <div className="border-t border-line p-3 sm:p-4">
           <div className="flex gap-2">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
               placeholder="Ask Gyani Baba anything…"
-              className="flex-1 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 sm:px-4"
             />
             <Button variant="primary" onClick={() => send()} loading={busy} icon="send">
-              Send
+              <span className="hidden sm:inline">Send</span>
             </Button>
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {SUGGESTIONS.slice(0, 4).map((s) => (
+          <div className="mt-2.5 flex flex-wrap gap-1.5 sm:gap-2">
+            {SUGGESTIONS.slice(0, isPhone ? 2 : 4).map((s) => (
               <button
                 key={s}
                 onClick={() => send(s)}
-                className="cursor-pointer rounded-full border border-line bg-surface2/80 px-3 py-1.5 text-xs font-medium text-inksoft transition-all hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand dark:hover:text-brand-soft"
+                className="cursor-pointer rounded-full border border-line bg-surface2/80 px-3 py-1.5 text-left text-xs font-medium text-inksoft transition-all hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand dark:hover:text-brand-soft"
               >
                 {s}
               </button>
@@ -232,11 +235,21 @@ export default function GyaniBabaPage() {
         </div>
       </Card>
 
-      {/* Sidebar */}
-      <Card className="w-full p-5 lg:w-72">
-        <h2 className="text-sm font-bold text-ink">Tutor settings</h2>
+      {/* Sidebar (collapsible on phone, always visible on laptop) */}
+      <Card className="w-full p-4 sm:p-5 lg:w-72">
+        <button
+          type="button"
+          onClick={() => setSettingsOpenMobile((v) => !v)}
+          className="flex w-full cursor-pointer items-center justify-between lg:cursor-default"
+        >
+          <span className="text-sm font-bold text-ink">Tutor settings</span>
+          <span className="flex items-center gap-1.5 text-xs font-medium text-inksoft lg:hidden">
+            <span>{selectedSubject} · {selectedMode}</span>
+            <Icon name={settingsOpenMobile ? "chevronUp" : "chevronDown"} size={15} />
+          </span>
+        </button>
 
-        <div className="mt-4 space-y-4">
+        <div className={cx("mt-4 space-y-4", settingsOpenMobile ? "block" : "hidden lg:block")}>
           <div>
             <p className="mb-1 text-xs font-medium text-inksoft">Subject</p>
             <Select value={selectedSubject} onChange={(e) => setSelectedSubject(e.target.value)}>

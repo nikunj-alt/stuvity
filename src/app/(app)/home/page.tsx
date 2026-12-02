@@ -142,22 +142,22 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#101D17]/85 via-transparent to-[#101D17]/60" />
         </div>
 
-        <div className="relative z-10 grid items-center gap-8 p-7 sm:p-10 lg:grid-cols-[1.15fr_0.85fr] lg:p-12">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-200 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{greeting()} · {DAYS[today.getDay()]}, {MONTHS[today.getMonth()]} {today.getDate()}</span>
+        <div className="relative z-10 grid items-center gap-6 sm:gap-8 p-5 sm:p-10 lg:grid-cols-[1.15fr_0.85fr] lg:p-12">
+          <div className="min-w-0">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-emerald-200 backdrop-blur-md">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="truncate">{greeting()} · {DAYS[today.getDay()]}, {MONTHS[today.getMonth()]} {today.getDate()}</span>
             </div>
 
             <div className="mt-5 space-y-1">
-              <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl leading-none">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-none break-words">
                 {isGuest ? "WELCOME" : displayName.toUpperCase()}
               </h1>
-              <div className="flex flex-wrap items-baseline gap-3">
-                <span className="font-serif text-4xl italic font-normal text-amber-200 sm:text-5xl leading-none">
+              <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-3">
+                <span className="font-serif text-3xl sm:text-5xl italic font-normal text-amber-200 leading-none">
                   Study calmly
                 </span>
-                <span className="font-display text-lg font-light text-white/85">
+                <span className="font-display text-base sm:text-lg font-light text-white/85">
                   {profile?.class_level ? `· Class ${profile.class_level}` : ""}
                   {profile?.class_level && profile.class_level >= 11 && profile.stream ? ` · ${profile.stream}` : ""}
                 </span>
@@ -210,28 +210,28 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="mt-5 grid grid-cols-3 gap-2.5">
-              <div className="rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-tea">
+            <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-2.5">
+              <div className="min-w-0 rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-2.5 sm:p-3">
+                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea">
                   Sessions
                 </p>
-                <p className="mt-1 font-mono text-base font-bold tabular-nums text-ink">
+                <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-ink">
                   {completedToday}/{sessions.length}
                 </p>
               </div>
-              <div className="rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-tea">
+              <div className="min-w-0 rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-2.5 sm:p-3">
+                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea">
                   Streak
                 </p>
-                <p className="mt-1 font-mono text-base font-bold tabular-nums text-ink">
+                <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-ink">
                   {progress?.streak ?? 0}d
                 </p>
               </div>
-              <div className="rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-tea">
+              <div className="min-w-0 rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-2.5 sm:p-3">
+                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea">
                   Minutes
                 </p>
-                <p className="mt-1 font-mono text-base font-bold tabular-nums text-ink">
+                <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-ink">
                   {progress?.total_minutes ?? 0}m
                 </p>
               </div>
@@ -403,7 +403,7 @@ export default function HomePage() {
 
       {/* Telegram Community Floating Action */}
       {telegramOpen && (
-        <div className="fixed bottom-5 right-5 z-40 w-[calc(100vw-2.5rem)] max-w-sm">
+        <div className="fixed bottom-24 right-4 md:bottom-5 md:right-5 z-40 w-[calc(100vw-2rem)] max-w-sm">
           <Card glass className="sv-pop p-5 shadow-natural">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -434,7 +434,7 @@ export default function HomePage() {
       {!telegramOpen && (
         <button
           onClick={() => setTelegramOpen(true)}
-          className="fixed bottom-5 right-5 z-40 grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-leaf-deep text-white shadow-natural transition-transform hover:scale-105"
+          className="fixed bottom-24 right-4 md:bottom-5 md:right-5 z-40 grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-leaf-deep text-white shadow-natural transition-transform hover:scale-105"
           aria-label="Open Telegram community"
         >
           <Icon name="telegram" size={20} />

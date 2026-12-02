@@ -178,7 +178,7 @@ function LoginContent() {
 
       {/* Right Sign-In Card */}
       <div className="mx-auto w-full max-w-md lg:col-span-6">
-        <Card glass className="sv-pop rounded-3xl p-7 sm:p-8">
+        <Card glass className="sv-pop rounded-3xl p-5 sm:p-8">
           <div className="mb-6">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-tea">
               Welcome back

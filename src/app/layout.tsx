@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Bricolage_Grotesque,
   Inter,
@@ -10,6 +10,13 @@ import { AuthProvider } from "@/components/auth-provider";
 import { StartupSplash } from "@/components/startup-splash";
 import { ThemeProvider } from "@/components/theme-provider";
 import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { DeviceObserver } from "@/lib/use-device";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -55,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
+          <DeviceObserver />
           <StartupSplash />
           <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>

@@ -465,12 +465,12 @@ function Quotes({ data, act }: { data: QuoteItem[]; act: (a: string, p?: Record<
         ) : (
           <div className="space-y-2">
             {data.map((q) => (
-              <div key={q.id} className="flex items-center justify-between gap-3 rounded-lg bg-surface2/60 px-4 py-3">
+              <div key={q.id} className="flex flex-col justify-between gap-3 rounded-lg bg-surface2/60 px-4 py-3 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-ink">{q.text}</p>
                   <p className="text-xs text-inksoft">{q.author || "Anonymous"} · {q.category || "general"}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap shrink-0 items-center gap-2">
                   <Badge tone={q.active ? "positive" : "neutral"}>{q.active ? "Active" : "Inactive"}</Badge>
                   <Button size="sm" variant="outline" onClick={() => startEdit(q)} aria-label="Edit quote">
                     <Icon name="edit" size={14} />
@@ -552,12 +552,12 @@ function Announcements({ data, act }: { data: Announcement[]; act: (a: string, p
         ) : (
           <div className="space-y-2">
             {data.map((a) => (
-              <div key={a.id} className="flex items-center justify-between gap-3 rounded-lg bg-surface2/60 px-4 py-3">
+              <div key={a.id} className="flex flex-col justify-between gap-3 rounded-lg bg-surface2/60 px-4 py-3 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   <p className="font-medium text-ink">{a.title}</p>
                   <p className="truncate text-xs text-inksoft">{a.body || ""}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap shrink-0 items-center gap-2">
                   <Badge tone={a.published ? "positive" : "neutral"}>{a.published ? "Published" : "Draft"}</Badge>
                   <Button size="sm" variant="outline" onClick={() => act("announcement:toggle", { id: a.id, published: !a.published })}>
                     {a.published ? "Unpublish" : "Publish"}

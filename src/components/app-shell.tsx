@@ -12,6 +12,7 @@ import { RouteProgress } from "./route-progress";
 import { ThemeSwitcher } from "./theme-switcher";
 import { Badge, cx } from "./ui";
 import { MAIN_NAV, ROUTES, TELEGRAM_URL } from "@/lib/constants";
+import { useDevice } from "@/lib/use-device";
 
 const QUICK_ROUTES: ReadonlyArray<{
   label: string;
@@ -34,6 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { isGuest, profile, user, signOut } = useAuth();
+  const { isPhone } = useDevice();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -78,13 +80,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip">
       <RouteProgress />
       <PageBackdrop />
 
       {/* Floating Pill Header — EcoBrew signature layout */}
-      <header className="sticky top-3 z-40 px-3 sm:px-6">
-        <div className="glass-strong mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 rounded-full px-4 sm:px-6 shadow-natural">
+      <header className="sticky top-2.5 sm:top-3 z-40 px-2.5 sm:px-6">
+        <div className="glass-strong mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-2 sm:gap-3 rounded-full px-3 sm:px-6 shadow-natural">
           {/* Left: Brand mark */}
           <Link href={ROUTES.home} className="shrink-0 transition-opacity hover:opacity-90">
             <Brand size="sm" />
@@ -130,14 +132,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right: Theme switcher, Account menu, Mobile menu */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Quick search"
-              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink md:hidden"
+              className="grid h-9 w-9 sm:h-10 sm:w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink md:hidden"
             >
-              <Icon name="search" size={16} />
+              <Icon name="search" size={15} />
             </button>
 
             <ThemeSwitcher compact />
@@ -149,7 +151,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setUserMenuOpen((v) => !v)}
                 aria-label="Account menu"
                 aria-expanded={userMenuOpen}
-                className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/10 dark:border-white/15 bg-white/70 dark:bg-white/10 pl-2 pr-3 text-xs font-semibold text-ink transition-all hover:bg-white dark:hover:bg-white/15"
+                className="flex h-9 sm:h-10 cursor-pointer items-center gap-1.5 sm:gap-2 rounded-full border border-black/10 dark:border-white/15 bg-white/70 dark:bg-white/10 pl-1.5 pr-2 sm:pl-2 sm:pr-3 text-xs font-semibold text-ink transition-all hover:bg-white dark:hover:bg-white/15"
               >
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-leaf-deep text-[11px] font-bold text-white">
                   {isGuest
@@ -159,7 +161,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="hidden sm:inline max-w-[96px] truncate">
                   {isGuest ? "Guest" : profile?.full_name?.split(" ")[0] || "Account"}
                 </span>
-                <Icon name="chevronDown" size={13} className="opacity-70" />
+                <Icon name="chevronDown" size={13} className="hidden min-[400px]:inline opacity-70" />
               </button>
 
               {userMenuOpen && (
@@ -222,9 +224,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Open navigation menu"
-              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink xl:hidden"
+              className="grid h-9 w-9 sm:h-10 sm:w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink xl:hidden"
             >
-              <Icon name="menu" size={18} />
+              <Icon name="menu" size={17} />
             </button>
           </div>
         </div>
@@ -359,7 +361,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main
         key={pathname}
-        className="sv-fade-up mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8"
+        className="sv-fade-up mx-auto w-full max-w-7xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8"
       >
         {isGuest && (
           <div className="mb-5 flex justify-end">
@@ -371,8 +373,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      {/* EcoBrew-style Editorial Footer */}
-      <Footer />
+      {/* EcoBrew-style Editorial Footer (with bottom clearance for phone dock) */}
+      <div className={isPhone ? "pb-20" : "pb-20 md:pb-0"}>
+        <Footer />
+      </div>
+
+      {/* Phone-only floating bottom navigation dock — keeps laptop UI completely untouched */}
+      <nav
+        aria-label="Phone bottom navigation"
+        className={cx(
+          "glass-strong fixed inset-x-3 bottom-3 z-40 flex items-center justify-around gap-1 rounded-full p-1.5 shadow-natural",
+          !isPhone && "md:hidden"
+        )}
+        style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
+      >
+        {MAIN_NAV.map((n) => {
+          const active = isActive(n.href);
+          const shortLabel =
+            n.label === "Gyani Baba"
+              ? "Gyani"
+              : n.label === "Punctual Pandit"
+                ? "Pandit"
+                : n.label === "Padhaku Corner"
+                  ? "Library"
+                  : n.label;
+          return (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={cx(
+                "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 text-[10px] font-semibold transition-all",
+                active
+                  ? "bg-leaf-deep text-white shadow-soft"
+                  : "text-inksoft hover:text-ink"
+              )}
+            >
+              <Icon name={n.icon as IconName} size={16} />
+              <span className="max-w-full truncate">{shortLabel}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }
