@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# native wrappers & release outputs
+/desktop/node_modules
+/desktop/dist
+/builds
+/android
+/mobile/.gradle
+/mobile/app/build
+*.keystore
+*.jks
+*.p12

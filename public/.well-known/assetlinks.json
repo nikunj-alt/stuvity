@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.stuvity.twa",
+      "sha256_cert_fingerprints": [
+        "CE:4B:AC:6F:44:F4:BE:53:C4:C9:35:6C:84:57:0A:2B:7C:27:0A:33:7C:52:51:F5:56:CE:40:6C:FC:54:AD:5C"
+      ]
+    }
+  }
+]
