@@ -18,7 +18,7 @@ const ZONES = [
     desc: "Unwind with your favourite episodes between study blocks.",
     url: ANIME_URL,
     icon: "tv",
-    accent: "bg-tea/15 text-tea",
+    accent: "bg-tea/15 text-tea-ink",
   },
 ] as const;
 
@@ -68,7 +68,7 @@ export default function ChillamaPage() {
           <p className="mt-2 text-sm text-moss">Opens safely in a new tab</p>
         </Card>
         <Card className="sv-stagger p-5" style={{ "--stagger-index": 3 } as React.CSSProperties}>
-          <Icon name="clock" size={20} className="mx-auto text-tea" />
+          <Icon name="clock" size={20} className="mx-auto text-tea-ink" />
           <p className="mt-2 text-sm text-moss">Keep breaks intentional</p>
         </Card>
         <Card className="sv-stagger p-5" style={{ "--stagger-index": 4 } as React.CSSProperties}>

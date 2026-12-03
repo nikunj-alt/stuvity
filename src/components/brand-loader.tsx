@@ -49,7 +49,7 @@ export function BrandLoader({
               strokeWidth="1.75"
               strokeDasharray="46 180"
               strokeLinecap="round"
-              className="text-tea"
+              className="text-tea-ink"
             />
           </svg>
           <div className="relative aspect-square h-14 w-14 overflow-hidden rounded-full bg-white ring-2 ring-leaf-deep/20 shadow-soft">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "./auth-provider";
@@ -40,6 +40,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const userMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
 
   const isActive = (href: string) =>
     href !== ROUTES.home ? pathname.startsWith(href) : pathname === href;
@@ -50,14 +53,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         e.preventDefault();
         setSearchOpen((v) => !v);
       } else if (e.key === "Escape") {
-        setSearchOpen(false);
-        setUserMenuOpen(false);
-        setMobileOpen(false);
+        if (searchOpen) {
+          setSearchOpen(false);
+          searchTriggerRef.current?.focus();
+        }
+        if (userMenuOpen) {
+          setUserMenuOpen(false);
+          userMenuTriggerRef.current?.focus();
+        }
+        if (mobileOpen) {
+          setMobileOpen(false);
+          mobileMenuTriggerRef.current?.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [searchOpen, userMenuOpen, mobileOpen]);
 
   const searchItems = [
     ...QUICK_ROUTES,
@@ -95,12 +107,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Center-left: Quick-jump search pill (Cmd+K) */}
           <div className="hidden max-w-xs flex-1 md:block">
             <button
+              ref={searchTriggerRef}
               type="button"
               onClick={() => setSearchOpen(true)}
+              aria-haspopup="dialog"
               className="group flex min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 px-3.5 py-1.5 text-xs text-stone transition-all hover:bg-white dark:hover:bg-white/10"
             >
               <span className="flex min-w-0 items-center gap-2">
-                <Icon name="search" size={14} className="text-tea shrink-0" />
+                <Icon name="search" size={14} className="text-tea-ink shrink-0" />
                 <span className="truncate">Jump to tutor, planner, notes…</span>
               </span>
               <kbd className="hidden shrink-0 rounded-md bg-black/5 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-inksoft group-hover:bg-leaf-deep group-hover:text-white transition-colors sm:inline-block">
@@ -137,6 +151,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Quick search"
+              aria-haspopup="dialog"
               className="grid h-9 w-9 sm:h-10 sm:w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink md:hidden"
             >
               <Icon name="search" size={15} />
@@ -147,9 +162,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Account dropdown */}
             <div className="relative">
               <button
+                ref={userMenuTriggerRef}
                 type="button"
                 onClick={() => setUserMenuOpen((v) => !v)}
                 aria-label="Account menu"
+                aria-haspopup="menu"
                 aria-expanded={userMenuOpen}
                 className="flex h-9 sm:h-10 cursor-pointer items-center gap-1.5 sm:gap-2 rounded-full border border-black/10 dark:border-white/15 bg-white/70 dark:bg-white/10 pl-1.5 pr-2 sm:pl-2 sm:pr-3 text-xs font-semibold text-ink transition-all hover:bg-white dark:hover:bg-white/15"
               >
@@ -167,7 +184,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {userMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
-                  <div className="sv-pop glass-strong absolute right-0 top-12 z-50 w-56 rounded-2xl p-2 shadow-natural">
+                  <div
+                    role="menu"
+                    aria-label="Account options"
+                    className="sv-pop glass-strong absolute right-0 top-12 z-50 w-56 rounded-2xl p-2 shadow-natural"
+                  >
                     <div className="border-b border-line px-3 py-2">
                       <p className="truncate text-xs font-semibold text-ink">
                         {isGuest ? "Guest Demo" : profile?.full_name || "Student"}
@@ -178,6 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                     <div className="mt-1 space-y-0.5">
                       <Link
+                        role="menuitem"
                         href={ROUTES.profile}
                         onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink hover:bg-black/5 dark:hover:bg-white/5"
@@ -185,6 +207,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <Icon name="user" size={14} /> My Profile
                       </Link>
                       <Link
+                        role="menuitem"
                         href={ROUTES.settings}
                         onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink hover:bg-black/5 dark:hover:bg-white/5"
@@ -192,6 +215,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <Icon name="settings" size={14} /> Settings
                       </Link>
                       <Link
+                        role="menuitem"
                         href={ROUTES.support}
                         onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink hover:bg-black/5 dark:hover:bg-white/5"
@@ -200,6 +224,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </Link>
                       {profile?.role === "admin" && (
                         <Link
+                          role="menuitem"
                           href={ROUTES.admin}
                           onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-leaf-deep dark:text-sprout hover:bg-leaf-deep/10"
@@ -208,6 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         </Link>
                       )}
                       <button
+                        role="menuitem"
                         type="button"
                         onClick={handleLogout}
                         className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-500/10"
@@ -222,8 +248,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Mobile/tablet drawer trigger */}
             <button
+              ref={mobileMenuTriggerRef}
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Open navigation menu"
+              aria-haspopup="dialog"
+              aria-expanded={mobileOpen}
               className="grid h-9 w-9 sm:h-10 sm:w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink xl:hidden"
             >
               <Icon name="menu" size={17} />
@@ -234,16 +263,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile / Tablet Navigation Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 xl:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          className="fixed inset-0 z-50 xl:hidden"
+        >
           <div
             className="absolute inset-0 bg-black/50 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => {
+              setMobileOpen(false);
+              mobileMenuTriggerRef.current?.focus();
+            }}
           />
           <aside className="sv-pop glass-strong absolute inset-y-0 right-0 flex w-72 flex-col shadow-natural">
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
               <Brand size="sm" />
               <button
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  setMobileOpen(false);
+                  mobileMenuTriggerRef.current?.focus();
+                }}
                 aria-label="Close menu"
                 className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-line text-inksoft hover:text-ink"
               >
@@ -306,25 +346,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Command Search Modal (Cmd+K) */}
       {searchOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick search"
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-20 backdrop-blur-md sm:pt-28"
-          onClick={() => setSearchOpen(false)}
+          onClick={() => {
+            setSearchOpen(false);
+            searchTriggerRef.current?.focus();
+          }}
         >
           <div
             className="sv-pop glass-strong w-full max-w-xl overflow-hidden rounded-2xl p-4 shadow-natural sm:p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 border-b border-line pb-3">
-              <Icon name="search" size={18} className="text-tea shrink-0" />
+              <Icon name="search" size={18} className="text-tea-ink shrink-0" />
               <input
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Jump to a study tool or page…"
+                aria-label="Search tools and pages"
                 className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-inksoft"
               />
               <button
                 type="button"
-                onClick={() => setSearchOpen(false)}
+                onClick={() => {
+                  setSearchOpen(false);
+                  searchTriggerRef.current?.focus();
+                }}
+                aria-label="Close search"
                 className="cursor-pointer rounded-md border border-line px-2 py-0.5 font-mono text-[10px] text-inksoft"
               >
                 ESC

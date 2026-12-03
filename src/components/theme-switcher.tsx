@@ -22,7 +22,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
           compact ? "h-9 w-9 sm:h-10 sm:w-10 justify-center" : "h-10 w-full px-3.5 text-xs font-medium"
         )}
       >
-        <Icon name={isDark ? "moon" : "sun"} size={15} className="text-tea shrink-0" />
+        <Icon name={isDark ? "moon" : "sun"} size={15} className="text-tea-ink shrink-0" />
         {!compact && (
           <>
             <span className="truncate">{current.label}</span>
@@ -43,7 +43,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
               compact ? "right-0 top-12" : "bottom-12 left-0"
             )}
           >
-            <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-tea">
+            <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-tea-ink">
               Studio Palette
             </p>
             <div className="space-y-1">

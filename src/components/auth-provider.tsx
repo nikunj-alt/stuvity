@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isGuest, setIsGuest] = useState(() => isGuestMode());
 
   const refreshProfile = useCallback(async () => {
-    if (!user || !isSupabaseConfigured) return;
+    if (!user || !supabase) return;
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
@@ -52,11 +52,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!supabase) return;
+    const sb = supabase;
 
     (async () => {
       try {
-        const { data } = await supabase.auth.getSession();
+        const { data } = await sb.auth.getSession();
         setSession(data.session);
         setUser(data.session?.user ?? null);
         if (!data.session) {
@@ -70,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    } = sb.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
       setUser(newSession?.user ?? null);
       if (!newSession) {
@@ -83,10 +84,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!user || !isSupabaseConfigured) return;
+    if (!user || !supabase) return;
+    const sb = supabase;
     let ignore = false;
     (async () => {
-      const { data, error } = await supabase
+      const { data, error } = await sb
         .from("profiles")
         .select("*")
         .eq("id", user.id)
@@ -111,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    if (isSupabaseConfigured) {
+    if (supabase) {
       await supabase.auth.signOut();
     }
     endGuest();

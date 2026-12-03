@@ -109,6 +109,10 @@ function PasswordTab() {
       setError("Authentication is not configured yet.");
       return;
     }
+    if (!supabase) {
+      setError("Database is not configured yet.");
+      return;
+    }
     if (pw.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
@@ -175,7 +179,7 @@ function PreferencesTab() {
       setError("Sign in to save study preferences.");
       return;
     }
-    if (!isSupabaseConfigured) {
+    if (!supabase) {
       setError("Database is not configured yet.");
       return;
     }

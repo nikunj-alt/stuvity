@@ -3,6 +3,16 @@ const path = require("path");
 
 const APP_URL = "https://stuvity.vercel.app";
 
+const ALLOWED_HOSTS = new Set([
+  "stuvity.vercel.app",
+  "accounts.google.com",
+  "accounts.youtube.com",
+  "apis.google.com",
+  "ssl.gstatic.com",
+  "fonts.gstatic.com",
+  "lh3.googleusercontent.com",
+]);
+
 let mainWindow = null;
 
 function cleanChromeUserAgent(rawUA) {
@@ -14,15 +24,21 @@ function cleanChromeUserAgent(rawUA) {
 function isAllowedInApp(urlString) {
   try {
     const u = new URL(urlString);
-    return (
-      u.hostname === "stuvity.vercel.app" ||
-      u.hostname.endsWith(".supabase.co") ||
-      u.hostname === "accounts.google.com" ||
-      u.hostname.endsWith(".google.com") ||
-      u.hostname.endsWith(".gstatic.com")
-    );
+    if (u.protocol !== "https:") return false;
+    return ALLOWED_HOSTS.has(u.hostname) || u.hostname.endsWith(".supabase.co");
   } catch {
     return false;
+  }
+}
+
+function openSafeExternal(urlString) {
+  try {
+    const u = new URL(urlString);
+    if (u.protocol === "https:" || u.protocol === "http:") {
+      shell.openExternal(u.toString());
+    }
+  } catch {
+    // Reject non-HTTP(S) schemes (file:, javascript:, custom protocol handlers)
   }
 }
 
@@ -52,6 +68,13 @@ function createWindow() {
     win.show();
   });
 
+  win.webContents.on("will-navigate", (event, url) => {
+    if (!isAllowedInApp(url)) {
+      event.preventDefault();
+      openSafeExternal(url);
+    }
+  });
+
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (isAllowedInApp(url)) {
       return {
@@ -68,7 +91,7 @@ function createWindow() {
         },
       };
     }
-    shell.openExternal(url);
+    openSafeExternal(url);
     return { action: "deny" };
   });
 

@@ -34,9 +34,14 @@ export async function GET(request: NextRequest) {
   const oauthError =
     searchParams.get("error_description") || searchParams.get("error");
   if (oauthError) {
-    return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(oauthError)}`
-    );
+    console.warn("OAuth provider returned error:", oauthError);
+    const params = new URLSearchParams({
+      error: "Google sign-in was cancelled or denied. Please try again.",
+    });
+    if (nextPath !== "/home") {
+      params.set("next", nextPath);
+    }
+    return NextResponse.redirect(`${origin}/login?${params.toString()}`);
   }
 
   const code = searchParams.get("code");
@@ -66,15 +71,25 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const { error } = await supabase.auth.exchangeCodeForSession(
-    code,
-    flowId ? { flowId } : undefined
-  );
+  try {
+    const { error } = await supabase.auth.exchangeCodeForSession(
+      code,
+      flowId ? { flowId } : undefined
+    );
 
-  if (error) {
+    if (error) {
+      console.error("Supabase code exchange failed:", error.message);
+      return NextResponse.redirect(
+        `${origin}/login?error=${encodeURIComponent(
+          "Unable to complete sign-in. Please try again."
+        )}`
+      );
+    }
+  } catch (err) {
+    console.error("Unexpected auth callback error:", err);
     return NextResponse.redirect(
       `${origin}/login?error=${encodeURIComponent(
-        error.message || "Unable to complete Google sign-in."
+        "Authentication service error. Please try again."
       )}`
     );
   }

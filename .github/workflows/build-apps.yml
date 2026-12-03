@@ -1,14 +1,47 @@
-name: Build StuVity Android APK & Windows EXE
+name: StuVity CI — Web, Android APK & Windows EXE
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  web-check:
+    name: Web Typecheck, Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production build
+        env:
+          NEXT_PUBLIC_APP_URL: https://stuvity.vercel.app
+        run: npm run build
+
   android-apk:
     name: Build Android APK
+    needs: web-check
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,22 +53,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
+      - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.10.2"
 
       - name: Ensure Android SDK licenses accepted
         run: |
           if [ -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
             yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           fi
-
-      - name: Prepare app icons
-        run: |
-          mkdir -p mobile/app/src/main/res/mipmap-xxxhdpi mobile/app/src/main/res/drawable
-          cp public/icons/icon-512.png mobile/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          cp public/icons/icon-512.png mobile/app/src/main/res/drawable/splash.png
 
       - name: Decode signing keystore
         env:
@@ -50,7 +75,9 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
 
       - name: Copy APK artifact
         run: cp mobile/app/build/outputs/apk/release/app-release.apk StuVity-Android.apk
@@ -63,6 +90,8 @@ jobs:
 
   windows-exe:
     name: Build Windows EXE
+    needs: web-check
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -72,11 +101,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+          cache: "npm"
+          cache-dependency-path: desktop/package-lock.json
 
       - name: Build desktop executables
         working-directory: desktop
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run build:exe
 
       - name: Upload EXE artifacts

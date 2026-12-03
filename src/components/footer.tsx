@@ -4,7 +4,7 @@ import { APP_EMAIL, MAIN_NAV, ROUTES, TELEGRAM_URL } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="relative mt-auto overflow-hidden border-t border-leaf-deep/20 bg-[#101D17] pt-16 pb-8 text-[#EDF1EC]">
+    <footer className="relative mt-auto overflow-hidden border-t border-leaf-deep/20 bg-[var(--sv-night-bg)] pt-16 pb-8 text-[var(--sv-night-ink)]">
       {/* Background ambient lighting */}
       <div
         className="pointer-events-none absolute inset-0 opacity-20"
@@ -32,7 +32,7 @@ export function Footer() {
                 StuVity
               </span>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-[#8FA096]">
+            <p className="mt-3 text-xs leading-relaxed text-[var(--sv-night-muted)]">
               An independent AI study studio for Classes 8–12, uniting personal tutoring, calm timetables, and curated board resources in one place.
             </p>
             <div className="mt-4 flex items-center gap-2 text-[11px] text-emerald-400">
@@ -42,7 +42,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C99730]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sv-night-gold)]">
               Explore
             </h3>
             <ul className="mt-3 space-y-2 text-xs">
@@ -50,7 +50,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-[#8FA096] transition-colors hover:text-white"
+                    className="text-[var(--sv-night-muted)] transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -59,7 +59,7 @@ export function Footer() {
               <li>
                 <Link
                   href={ROUTES.profile}
-                  className="text-[#8FA096] transition-colors hover:text-white"
+                  className="text-[var(--sv-night-muted)] transition-colors hover:text-white"
                 >
                   My Profile
                 </Link>
@@ -67,7 +67,7 @@ export function Footer() {
               <li>
                 <Link
                   href={ROUTES.settings}
-                  className="text-[#8FA096] transition-colors hover:text-white"
+                  className="text-[var(--sv-night-muted)] transition-colors hover:text-white"
                 >
                   Settings
                 </Link>
@@ -76,10 +76,10 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C99730]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sv-night-gold)]">
               Advisory &amp; Contact
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-[#8FA096]">
+            <ul className="mt-3 space-y-2 text-xs text-[var(--sv-night-muted)]">
               <li>
                 <a
                   href={`mailto:${APP_EMAIL}`}
@@ -118,10 +118,10 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C99730]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sv-night-gold)]">
               The Study Promise
             </h3>
-            <p className="mt-3 text-xs leading-relaxed text-[#8FA096]">
+            <p className="mt-3 text-xs leading-relaxed text-[var(--sv-night-muted)]">
               Built to keep student focus calm and clutter-free — structured explanations, conflict-free study blocks, and distraction-aware breaks.
             </p>
             <div className="mt-4 rounded-xl border border-white/5 bg-white/5 p-3">
@@ -159,17 +159,17 @@ export function Footer() {
               STUVITY
             </span>
             <div className="mt-[-2vw] flex items-center justify-center gap-3 sm:mt-[-2.5vw]">
-              <span className="h-px w-12 bg-[#C99730]/40 sm:w-24" />
-              <span className="font-display text-xs font-semibold uppercase tracking-[0.35em] text-[#C99730] sm:text-sm">
+              <span className="h-px w-12 bg-[var(--sv-night-gold)]/40 sm:w-24" />
+              <span className="font-display text-xs font-semibold uppercase tracking-[0.35em] text-[var(--sv-night-gold)] sm:text-sm">
                 STUDY WITH VELOCITY
               </span>
-              <span className="h-px w-12 bg-[#C99730]/40 sm:w-24" />
+              <span className="h-px w-12 bg-[var(--sv-night-gold)]/40 sm:w-24" />
             </div>
           </div>
         </div>
 
         {/* Bottom copyright row */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-[11px] text-[#8FA096] sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-[11px] text-[var(--sv-night-muted)] sm:flex-row">
           <span>&copy; 2026 StuVity. All rights reserved.</span>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href={ROUTES.privacy} className="transition-colors hover:text-white">

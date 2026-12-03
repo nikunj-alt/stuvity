@@ -29,11 +29,11 @@ const variantClasses: Record<Variant, string> = {
   positive:
     "bg-sprout text-white hover:bg-sprout-dark border border-transparent hover:-translate-y-0.5 hover:shadow-soft",
   accent:
-    "bg-tea text-white hover:bg-tea-light border border-transparent hover:-translate-y-0.5 hover:shadow-soft",
+    "bg-tea text-[#101D17] hover:bg-tea-light border border-transparent hover:-translate-y-0.5 hover:shadow-soft",
   gradient:
     "bg-leaf-deep text-white hover:bg-sprout-dark border border-transparent hover:-translate-y-0.5 hover:shadow-natural",
   outline:
-    "border border-leaf-deep/30 bg-white/50 dark:bg-white/5 text-leaf-deep dark:text-ink hover:border-tea hover:text-tea hover:bg-white/80 dark:hover:bg-white/10",
+    "border border-leaf-deep/30 bg-white/50 dark:bg-white/5 text-leaf-deep dark:text-ink hover:border-tea-ink hover:text-tea-ink hover:bg-white/80 dark:hover:bg-white/10",
   ghost:
     "text-moss hover:bg-white/60 dark:hover:bg-white/5 hover:text-leaf-deep dark:hover:text-ink",
   danger:
@@ -304,8 +304,11 @@ export function Alert({
   children: ReactNode;
   className?: string;
 }) {
+  const isUrgent = tone === "error" || tone === "warning";
   return (
     <div
+      role={isUrgent ? "alert" : "status"}
+      aria-live={isUrgent ? "assertive" : "polite"}
       className={cx(
         "flex items-start gap-3 rounded-xl border px-4 py-3 text-sm",
         alertTones[tone],
@@ -357,8 +360,8 @@ export function SectionTitle({
     <div className="mb-5 flex items-end justify-between gap-3">
       <div>
         {eyebrow && (
-          <p className="mb-2 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-tea">
-            <span className="h-px w-8 bg-tea/55" />
+          <p className="mb-2 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-tea-ink">
+            <span className="h-px w-8 bg-tea-ink/55" />
             {eyebrow}
           </p>
         )}

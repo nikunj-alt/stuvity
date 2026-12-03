@@ -53,7 +53,7 @@ export function Brand({
         {showTagline && (
           <p
             className={cx(
-              "font-medium uppercase tracking-[0.2em] text-tea",
+              "font-medium uppercase tracking-[0.2em] text-tea-ink",
               size === "sm" ? "text-[9px]" : "text-[10px]"
             )}
           >

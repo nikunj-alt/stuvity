@@ -14,12 +14,17 @@
   --sv-sprout: #1e7a5f;
   --sv-sprout-dark: #165e49;
   --sv-tea: #c99730;
+  --sv-tea-ink: #7d5810;
   --sv-tea-light: #dcad55;
   --sv-kraft: #f4f6f2;
   --sv-kraft-dark: #e3e7df;
   --sv-oat: #edf1ec;
   --sv-soil: #101d17;
   --sv-stone: #55675d;
+  --sv-night-bg: #101d17;
+  --sv-night-ink: #edf1ec;
+  --sv-night-muted: #9ab4a7;
+  --sv-night-gold: #dcad55;
 
   /* Semantic aliases used across app components */
   --sv-primary: var(--sv-leaf-deep);
@@ -45,6 +50,7 @@
   --radius-btn: 9999px;
   --background: var(--sv-oat);
   --foreground: var(--sv-soil);
+  color-scheme: light;
 }
 
 [data-theme="sand"] {
@@ -53,12 +59,17 @@
   --sv-sprout: #24785e;
   --sv-sprout-dark: #144d3b;
   --sv-tea: #b88424;
+  --sv-tea-ink: #78520d;
   --sv-tea-light: #d49f3f;
   --sv-kraft: #fbf9f4;
   --sv-kraft-dark: #e8e1d3;
   --sv-oat: #f5f1e8;
   --sv-soil: #191c18;
-  --sv-stone: #616158;
+  --sv-stone: #585850;
+  --sv-night-bg: #101d17;
+  --sv-night-ink: #edf1ec;
+  --sv-night-muted: #9ab4a7;
+  --sv-night-gold: #dcad55;
 
   --sv-primary: var(--sv-leaf-deep);
   --sv-primary-strong: var(--sv-sprout-dark);
@@ -76,8 +87,14 @@
   --sv-ink: var(--sv-soil);
   --sv-ink-soft: var(--sv-stone);
   --sv-line: rgba(120, 100, 65, 0.16);
+  --sv-alert: #dc2626;
+  --sv-danger: #b91c1c;
   --sv-backdrop-scrim: rgba(245, 241, 232, 0.86);
   --sv-backdrop-opacity: 0.24;
+  --radius-btn: 9999px;
+  --background: var(--sv-oat);
+  --foreground: var(--sv-soil);
+  color-scheme: light;
 }
 
 [data-theme="forest"],
@@ -87,12 +104,17 @@
   --sv-sprout: #36be94;
   --sv-sprout-dark: #218767;
   --sv-tea: #dcad55;
+  --sv-tea-ink: #e8c072;
   --sv-tea-light: #e8c072;
   --sv-kraft: #13221b;
   --sv-kraft-dark: #1b2f26;
   --sv-oat: #0d1712;
   --sv-soil: #edf4ee;
   --sv-stone: #8fa096;
+  --sv-night-bg: #101d17;
+  --sv-night-ink: #edf1ec;
+  --sv-night-muted: #9ab4a7;
+  --sv-night-gold: #dcad55;
 
   --sv-primary: #2ea882;
   --sv-primary-strong: #1e7a5f;
@@ -123,6 +145,7 @@
   --color-sprout: var(--sv-sprout);
   --color-sprout-dark: var(--sv-sprout-dark);
   --color-tea: var(--sv-tea);
+  --color-tea-ink: var(--sv-tea-ink);
   --color-tea-light: var(--sv-tea-light);
   --color-kraft: var(--sv-kraft);
   --color-kraft-dark: var(--sv-kraft-dark);
@@ -153,7 +176,7 @@
   --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-serif: var(--font-cormorant), Georgia, serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 /* Soft neutral elevation (matching EcoBrew's airy shadows) */
@@ -216,10 +239,15 @@ html.dark .glass-strong {
 }
 
 html {
-  scroll-behavior: smooth;
   overflow-x: clip;
   max-width: 100%;
   -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 [data-device="phone"] body {
@@ -251,7 +279,7 @@ body {
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--sv-tea);
+  outline: 2px solid var(--sv-tea-ink);
   outline-offset: 2px;
 }
 

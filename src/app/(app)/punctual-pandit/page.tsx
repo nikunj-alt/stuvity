@@ -59,28 +59,35 @@ export default function PanditPage() {
       : SUBJECTS_BY_CLASS.core;
 
   const load = useCallback(async () => {
-    if (!user || !isSupabaseConfigured) {
+    if (!user || !supabase) {
       setLoading(false);
       return;
     }
-    const { data } = await supabase
-      .from("study_sessions")
-      .select("*")
-      .eq("user_id", user.id)
-      .gte("session_date", week[0].key)
-      .lte("session_date", week[6].key)
-      .order("session_date", { ascending: true })
-      .order("start_time", { ascending: true });
-    setSessions(data ?? []);
-    setLoading(false);
+    try {
+      const { data, error: queryErr } = await supabase
+        .from("study_sessions")
+        .select("*")
+        .eq("user_id", user.id)
+        .gte("session_date", week[0].key)
+        .lte("session_date", week[6].key)
+        .order("session_date", { ascending: true })
+        .order("start_time", { ascending: true });
+      if (queryErr) throw queryErr;
+      setSessions(data ?? []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load your study timetable.");
+    } finally {
+      setLoading(false);
+    }
   }, [user, week]);
 
   useEffect(() => {
-    if (!user || !isSupabaseConfigured) return;
+    if (!user || !supabase) return;
+    const sb = supabase;
     let ignore = false;
     (async () => {
       try {
-        const { data } = await supabase
+        const { data, error: queryErr } = await sb
           .from("study_sessions")
           .select("*")
           .eq("user_id", user.id)
@@ -89,7 +96,12 @@ export default function PanditPage() {
           .order("session_date", { ascending: true })
           .order("start_time", { ascending: true });
         if (ignore) return;
+        if (queryErr) throw queryErr;
         setSessions(data ?? []);
+      } catch (e) {
+        if (!ignore) {
+          setError(e instanceof Error ? e.message : "Could not load your study timetable.");
+        }
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -114,7 +126,7 @@ export default function PanditPage() {
   }
 
   async function addSession() {
-    if (!user) return;
+    if (!user || !supabase) return;
     setError(null);
     if (!title.trim() || !dateKey) {
       setError("Give the session a title and pick a day.");
@@ -156,7 +168,7 @@ export default function PanditPage() {
   }
 
   async function generateWeek() {
-    if (!user) return;
+    if (!user || !supabase) return;
     setError(null);
     setGenBusy(true);
     const budget = Number(genPoints);
@@ -233,7 +245,7 @@ export default function PanditPage() {
   }
 
   async function setStatus(id: string, status: Session["status"]) {
-    if (!user) return;
+    if (!user || !supabase) return;
     const patch: Partial<Session> = { status };
     if (status === "completed") patch.completed_at = new Date().toISOString();
     else patch.completed_at = null;
@@ -242,7 +254,7 @@ export default function PanditPage() {
   }
 
   async function removeSession(id: string) {
-    if (!user) return;
+    if (!user || !supabase) return;
     await supabase.from("study_sessions").delete().eq("id", id).eq("user_id", user.id);
     await load();
   }

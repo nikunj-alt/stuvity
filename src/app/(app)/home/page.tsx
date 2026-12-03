@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
@@ -23,8 +23,7 @@ const QUICK_LINKS = [
   { href: ROUTES.chillama, label: "Chillama", icon: "gamepad", desc: "Mindful movies & anime break lounge" },
 ] as const;
 
-function greeting(): string {
-  const h = new Date().getHours();
+function greetingForHour(h: number): string {
   if (h < 5) return "Burning the midnight oil";
   if (h < 12) return "Good morning";
   if (h < 17) return "Good afternoon";
@@ -52,6 +51,10 @@ function HomeSkeleton() {
   );
 }
 
+const emptySubscribe = () => () => {};
+const getTodayKey = () => new Date().toISOString().slice(0, 10);
+const getCurrentHour = () => new Date().getHours();
+
 export default function HomePage() {
   const { profile, isGuest, user } = useAuth();
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -61,16 +64,18 @@ export default function HomePage() {
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [telegramOpen, setTelegramOpen] = useState(false);
 
-  const today = new Date();
-  const todayKey = today.toISOString().slice(0, 10);
+  const todayKey = useSyncExternalStore(emptySubscribe, getTodayKey, () => "");
+  const currentHour = useSyncExternalStore(emptySubscribe, getCurrentHour, () => -1);
+  const today = todayKey ? new Date(`${todayKey}T12:00:00`) : null;
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!supabase || !todayKey) return;
+    const sb = supabase;
 
     let ignore = false;
     (async () => {
       try {
-        const { data: quotes } = await supabase
+        const { data: quotes } = await sb
           .from("daily_quotes")
           .select("*")
           .eq("active", true)
@@ -81,7 +86,7 @@ export default function HomePage() {
           setQuote(quotes[dayIndex % quotes.length]);
         }
 
-        const { data: res } = await supabase
+        const { data: res } = await sb
           .from("resources")
           .select("*")
           .eq("published", true)
@@ -91,7 +96,7 @@ export default function HomePage() {
         setResources(res ?? []);
 
         if (user) {
-          const { data: sess } = await supabase
+          const { data: sess } = await sb
             .from("study_sessions")
             .select("*")
             .eq("session_date", todayKey)
@@ -99,7 +104,7 @@ export default function HomePage() {
           if (ignore) return;
           setSessions(sess ?? []);
 
-          const { data: prog } = await supabase
+          const { data: prog } = await sb
             .from("study_progress")
             .select("*")
             .eq("user_id", user.id)
@@ -129,7 +134,7 @@ export default function HomePage() {
   return (
     <div className="space-y-12">
       {/* EcoBrew-style Atmospheric Editorial Hero Card */}
-      <section className="relative overflow-hidden rounded-3xl shadow-natural">
+      <section className="relative isolate overflow-hidden rounded-3xl shadow-natural">
         <div className="absolute inset-0 -z-10">
           <Image
             src="/backdrops/home.jpg"
@@ -146,7 +151,11 @@ export default function HomePage() {
           <div className="min-w-0">
             <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-emerald-200 backdrop-blur-md">
               <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="truncate">{greeting()} · {DAYS[today.getDay()]}, {MONTHS[today.getMonth()]} {today.getDate()}</span>
+              <span className="truncate">
+                {today && currentHour >= 0
+                  ? `${greetingForHour(currentHour)} · ${DAYS[today.getDay()]}, ${MONTHS[today.getMonth()]} ${today.getDate()}`
+                  : "Study Studio · Today"}
+              </span>
             </div>
 
             <div className="mt-5 space-y-1">
@@ -191,7 +200,7 @@ export default function HomePage() {
           <div className="glass-strong rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-tea">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-tea-ink">
                   Daily Pulse
                 </p>
                 <p className="font-display text-lg font-semibold text-ink">
@@ -212,7 +221,7 @@ export default function HomePage() {
 
             <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-2.5">
               <div className="min-w-0 rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-2.5 sm:p-3">
-                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea">
+                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea-ink">
                   Sessions
                 </p>
                 <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-ink">
@@ -220,7 +229,7 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="min-w-0 rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-2.5 sm:p-3">
-                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea">
+                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea-ink">
                   Streak
                 </p>
                 <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-ink">
@@ -228,7 +237,7 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="min-w-0 rounded-xl border border-leaf-deep/10 bg-white/60 dark:bg-white/5 p-2.5 sm:p-3">
-                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea">
+                <p className="truncate text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-tea-ink">
                   Minutes
                 </p>
                 <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-ink">
@@ -304,7 +313,7 @@ export default function HomePage() {
               <SectionTitle eyebrow="Reflection" title="Daily note" subtitle="A quiet thought before you begin" />
               {quote ? (
                 <Card glass className="border-l-4 border-l-tea p-6">
-                  <Icon name="quote" size={20} className="text-tea" />
+                  <Icon name="quote" size={20} className="text-tea-ink" />
                   <p className="mt-3 font-serif text-xl italic leading-relaxed text-ink">
                     “{quote.text}”
                   </p>
@@ -348,7 +357,7 @@ export default function HomePage() {
                         <Icon
                           name="arrowRight"
                           size={15}
-                          className="text-tea opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+                          className="text-tea-ink opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
                         />
                       </div>
                       <p className="mt-4 font-display text-lg font-semibold text-ink group-hover:text-leaf-deep">
@@ -370,7 +379,7 @@ export default function HomePage() {
                 title="Recently added notes"
                 subtitle="Fresh study material from Padhaku Corner"
                 action={
-                  <Link href={ROUTES.library} className="text-sm font-medium text-leaf-deep hover:text-tea hover:underline">
+                  <Link href={ROUTES.library} className="text-sm font-medium text-leaf-deep hover:text-tea-ink hover:underline">
                     Browse library →
                   </Link>
                 }
@@ -383,7 +392,7 @@ export default function HomePage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {resources.map((r) => (
                     <Card key={r.id} glow className="flex items-center gap-3.5 p-4">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-tea/15 text-tea">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-tea/15 text-tea-ink">
                         <Icon name="download" size={18} />
                       </span>
                       <div className="min-w-0">

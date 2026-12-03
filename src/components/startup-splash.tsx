@@ -51,7 +51,7 @@ export function StartupSplash() {
       role="status"
       aria-label="Opening StuVity"
       className={
-        "fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#101D17] text-[#EDF1EC] transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] " +
+        "fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[var(--sv-night-bg)] text-[var(--sv-night-ink)] transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] " +
         (isExiting
           ? "-translate-y-full rounded-b-[2.5rem] opacity-95 pointer-events-none"
           : "translate-y-0 opacity-100")
@@ -144,31 +144,31 @@ export function StartupSplash() {
 
         {/* Eyebrow */}
         <div className="mt-7 flex items-center gap-3">
-          <span className="sv-line-grow h-px w-10 bg-[#C99730]/70 sm:w-14" />
+          <span className="sv-line-grow h-px w-10 bg-[var(--sv-night-gold)]/70 sm:w-14" />
           <div className="overflow-hidden">
-            <p className="sv-text-rise text-[10px] font-semibold uppercase tracking-[0.34em] text-[#DCAD55] sm:text-xs">
+            <p className="sv-text-rise text-[10px] font-semibold uppercase tracking-[0.34em] text-[var(--sv-night-gold)] sm:text-xs">
               Study With Velocity
             </p>
           </div>
-          <span className="sv-line-grow h-px w-10 bg-[#C99730]/70 sm:w-14" />
+          <span className="sv-line-grow h-px w-10 bg-[var(--sv-night-gold)]/70 sm:w-14" />
         </div>
 
         {/* Masked Display Typography */}
         <div className="mt-3 overflow-hidden">
           <h1 className="sv-text-rise font-display text-5xl font-bold tracking-tight text-white [animation-delay:120ms] sm:text-6xl">
-            Stu<span className="font-serif italic font-normal text-[#DCAD55]">Vity</span>
+            Stu<span className="font-serif italic font-normal text-[var(--sv-night-gold)]">Vity</span>
           </h1>
         </div>
 
         <div className="mt-2 overflow-hidden">
-          <p className="sv-text-rise text-xs text-[#9AB4A7] [animation-delay:260ms] sm:text-sm">
+          <p className="sv-text-rise text-xs text-[var(--sv-night-muted)] [animation-delay:260ms] sm:text-sm">
             AI Study Studio &bull; Classes 8–12
           </p>
         </div>
 
         {/* Horizon Progress Bar */}
         <div className="mt-7 w-52 overflow-hidden rounded-full bg-white/10 p-0.5 sm:w-64">
-          <div className="sv-progress-fill h-1 w-full rounded-full bg-gradient-to-r from-[#2EA882] via-[#DCAD55] to-[#36BE94]" />
+          <div className="sv-progress-fill h-1 w-full rounded-full bg-gradient-to-r from-[#2EA882] via-[var(--sv-night-gold)] to-[#36BE94]" />
         </div>
       </div>
 
@@ -176,7 +176,7 @@ export function StartupSplash() {
       <button
         type="button"
         onClick={() => setPhase("exiting")}
-        className="absolute bottom-7 right-7 cursor-pointer rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-medium text-[#9AB4A7] backdrop-blur-md transition-colors hover:border-[#C99730]/50 hover:text-white"
+        className="absolute bottom-7 right-7 cursor-pointer rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-medium text-[var(--sv-night-muted)] backdrop-blur-md transition-colors hover:border-[var(--sv-night-gold)]/50 hover:text-white"
       >
         Skip intro →
       </button>

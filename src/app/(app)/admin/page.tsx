@@ -94,40 +94,46 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/admin/stats");
-    if (res.status === 403) {
-      setForbidden(true);
+    try {
+      const res = await fetch("/api/admin/stats");
+      if (res.status === 403) {
+        setForbidden(true);
+        return;
+      }
+      if (!res.ok) {
+        setError("Could not load admin data.");
+        return;
+      }
+      const json = await res.json();
+      setData(json);
+    } catch {
+      setError("Network error while loading admin data.");
+    } finally {
       setLoading(false);
-      return;
     }
-    if (!res.ok) {
-      setError("Could not load admin data.");
-      setLoading(false);
-      return;
-    }
-    const json = await res.json();
-    setData(json);
-    setLoading(false);
   }, []);
 
   useEffect(() => {
     let ignore = false;
     (async () => {
-      const res = await fetch("/api/admin/stats");
-      if (ignore) return;
-      if (res.status === 403) {
-        setForbidden(true);
-        setLoading(false);
-        return;
+      try {
+        const res = await fetch("/api/admin/stats");
+        if (ignore) return;
+        if (res.status === 403) {
+          setForbidden(true);
+          return;
+        }
+        if (!res.ok) {
+          setError("Could not load admin data.");
+          return;
+        }
+        const json = await res.json();
+        setData(json);
+      } catch {
+        if (!ignore) setError("Network error while loading admin data.");
+      } finally {
+        if (!ignore) setLoading(false);
       }
-      if (!res.ok) {
-        setError("Could not load admin data.");
-        setLoading(false);
-        return;
-      }
-      const json = await res.json();
-      setData(json);
-      setLoading(false);
     })();
     return () => {
       ignore = true;

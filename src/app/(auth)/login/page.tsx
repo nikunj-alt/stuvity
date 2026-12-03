@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getAuthRedirectUrl, isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { getAuthRedirectUrl, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon, type IconName } from "@/components/icons";
 import { Button, Card, Input, Alert, Skeleton } from "@/components/ui";
@@ -90,7 +90,7 @@ function LoginContent() {
   async function handleEmailLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!isSupabaseConfigured) {
+    if (!supabase) {
       setError("Authentication is not configured yet. Continue with Guest Demo below.");
       return;
     }
@@ -110,7 +110,7 @@ function LoginContent() {
 
   async function handleGoogle() {
     setError(null);
-    if (!isSupabaseConfigured) {
+    if (!supabase) {
       setError("Google sign-in is not configured yet. Continue with Guest Demo below.");
       return;
     }
@@ -134,8 +134,8 @@ function LoginContent() {
     <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-12">
       {/* Left editorial showcase (EcoBrew split-hero tone) */}
       <div className="hidden space-y-6 lg:col-span-6 lg:block">
-        <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-tea">
-          <span className="h-px w-10 bg-tea/55" />
+        <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-tea-ink">
+          <span className="h-px w-10 bg-tea-ink/55" />
           Classes 8–12 · India
         </p>
 
@@ -144,7 +144,7 @@ function LoginContent() {
             STUDY
           </h1>
           <div className="flex flex-wrap items-baseline gap-3">
-            <span className="font-serif text-5xl italic font-normal text-tea leading-none">
+            <span className="font-serif text-5xl italic font-normal text-tea-ink leading-none">
               SMARTER
             </span>
             <span className="font-display text-xl font-light text-moss">
@@ -180,7 +180,7 @@ function LoginContent() {
       <div className="mx-auto w-full max-w-md lg:col-span-6">
         <Card glass className="sv-pop rounded-3xl p-5 sm:p-8">
           <div className="mb-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-tea">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-tea-ink">
               Welcome back
             </p>
             <h2 className="mt-1 font-display text-2xl font-semibold text-ink">
@@ -219,7 +219,7 @@ function LoginContent() {
             <div className="flex justify-end">
               <Link
                 href="/forgot-password"
-                className="text-xs font-medium text-leaf-deep hover:text-tea hover:underline"
+                className="text-xs font-medium text-leaf-deep hover:text-tea-ink hover:underline"
               >
                 Forgot password?
               </Link>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
-import { Button, Card, Spinner, Badge, EmptyState } from "@/components/ui";
+import { Button, Card, Spinner, Badge, EmptyState, Alert } from "@/components/ui";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Resource = Database["stuvity"]["Tables"]["resources"]["Row"];
@@ -15,22 +15,30 @@ export default function DownloadsPage() {
   const router = useRouter();
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(() => Boolean(isSupabaseConfigured && user));
+  const [error, setError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !user) return;
+    if (!supabase || !user) return;
+    const sb = supabase;
 
     let ignore = false;
     (async () => {
       try {
-        const { data } = await supabase
+        setError(null);
+        const { data, error: queryErr } = await sb
           .from("resources")
           .select("*")
           .eq("published", true)
           .order("downloads_count", { ascending: false })
           .limit(50);
         if (ignore) return;
+        if (queryErr) throw queryErr;
         setResources(data ?? []);
+      } catch (e) {
+        if (!ignore) {
+          setError(e instanceof Error ? e.message : "Could not load popular downloads.");
+        }
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -73,9 +81,9 @@ export default function DownloadsPage() {
       <div className="mx-auto max-w-2xl">
         <Card className="p-8 text-center">
           <Icon name="download" size={40} className="mx-auto text-brand" />
-          <h1 className="mt-4 text-2xl font-extrabold text-ink">My Files</h1>
+          <h1 className="mt-4 text-2xl font-extrabold text-ink">Popular Downloads</h1>
           <p className="mt-2 text-sm text-inksoft">
-            Sign in to download and save resources to your personal library.
+            Sign in to download top-rated study notes and sample papers.
           </p>
           <Button className="mt-5" onClick={() => router.push("/login")}>
             Sign in
@@ -88,13 +96,17 @@ export default function DownloadsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-ink">My Files</h1>
+        <h1 className="text-2xl font-extrabold text-ink">Popular Downloads</h1>
         <p className="mt-1 text-sm text-inksoft">
-          Popular resources from Padhaku Corner. Tap download to save.
+          Top 50 most downloaded resources from Padhaku Corner. Tap download to save.
         </p>
       </div>
 
-      {resources.length === 0 ? (
+      {error ? (
+        <Alert tone="error">
+          <span>{error}</span>
+        </Alert>
+      ) : resources.length === 0 ? (
         <EmptyState icon="download" title="No files yet" subtitle="Resources you browse will appear here." />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

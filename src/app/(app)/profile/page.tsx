@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Input, Select, Alert, Spinner } from "@/components/ui";
 import { APP_EMAIL, CLASSES, STREAMS, PREFERRED_LANGUAGES } from "@/lib/constants";
@@ -30,7 +30,7 @@ export default function ProfilePage() {
       setError("Sign in to save profile changes.");
       return;
     }
-    if (!isSupabaseConfigured) {
+    if (!supabase) {
       setError("Database is not configured yet.");
       return;
     }

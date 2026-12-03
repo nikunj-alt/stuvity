@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Badge, Spinner, Alert, cx } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -24,7 +24,7 @@ export default function PricingPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!user || !isSupabaseConfigured) {
+    if (!user || !supabase) {
       await Promise.resolve();
       setSubLoading(false);
       return;
@@ -46,7 +46,7 @@ export default function PricingPage() {
     let ignore = false;
     (async () => {
       try {
-        if (user && isSupabaseConfigured) {
+        if (user && supabase) {
           const res = await fetch("/api/subscription");
           const data = await res.json().catch(() => ({}));
           if (ignore) return;

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Select, Spinner } from "@/components/ui";
 import { SUBJECTS_BY_CLASS } from "@/lib/constants";
@@ -54,7 +54,7 @@ export default function OnboardingPage() {
   async function finish() {
     if (!user) return;
     setBusy(true);
-    if (isSupabaseConfigured) {
+    if (supabase) {
       const prefs = {
         subjects: subjectPool.filter((s) => subjects.includes(s)),
         goal,

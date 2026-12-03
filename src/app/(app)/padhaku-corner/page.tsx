@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { Icon } from "@/components/icons";
-import { Button, Card, Input, Select, Badge, Skeleton } from "@/components/ui";
+import { Button, Card, Input, Select, Badge, Skeleton, Alert } from "@/components/ui";
 import { CLASSES, RESOURCE_TYPES, RESOURCE_TYPE_LABELS, SUBJECTS_BY_CLASS } from "@/lib/constants";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -12,6 +12,7 @@ type Resource = Database["stuvity"]["Tables"]["resources"]["Row"];
 export default function PadhakuCornerPage() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
@@ -20,20 +21,35 @@ export default function PadhakuCornerPage() {
   const [preview, setPreview] = useState<Resource | null>(null);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreview(null);
+    };
+    if (preview) window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [preview]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const sb = supabase;
 
     let ignore = false;
     (async () => {
       try {
-        let q = supabase.from("resources").select("*").eq("published", true);
+        setError(null);
+        let q = sb.from("resources").select("*").eq("published", true);
         if (classFilter) q = q.eq("class_level", Number(classFilter));
         if (subjectFilter) q = q.eq("subject", subjectFilter);
         if (typeFilter) q = q.eq("resource_type", typeFilter);
         if (search) q = q.ilike("title", `%${search}%`);
         q = q.order("created_at", { ascending: false });
-        const { data } = await q;
+        const { data, error: queryErr } = await q;
         if (ignore) return;
+        if (queryErr) throw queryErr;
         setResources(data ?? []);
+      } catch (e) {
+        if (!ignore) {
+          setError(e instanceof Error ? e.message : "Could not load library resources.");
+        }
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -116,6 +132,10 @@ export default function PadhakuCornerPage() {
             <Skeleton key={i} className="h-52 rounded-2xl" />
           ))}
         </div>
+      ) : error ? (
+        <Alert tone="error">
+          <span>{error}</span>
+        </Alert>
       ) : resources.length === 0 ? (
         <Card className="p-10 text-center text-sm text-inksoft">
           No resources match your filters.
@@ -162,12 +182,18 @@ export default function PadhakuCornerPage() {
 
       {/* Preview modal */}
       {preview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" onClick={() => setPreview(null)}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="preview-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          onClick={() => setPreview(null)}
+        >
           <div className="sv-pop w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <Card className="p-6 shadow-clay-lg">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-bold text-ink">{preview.title}</h3>
+                  <h3 id="preview-modal-title" className="text-lg font-bold text-ink">{preview.title}</h3>
                   <p className="text-sm text-inksoft">
                     Class {preview.class_level} · {preview.subject || "General"}
                   </p>

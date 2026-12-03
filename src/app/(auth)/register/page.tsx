@@ -53,6 +53,10 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!supabase) {
+      setError("Sign-up is unavailable until Supabase is configured.");
+      return;
+    }
     setBusy(true);
     const { data, error: err } = await supabase.auth.signUp({
       email: form.email,
@@ -75,8 +79,8 @@ export default function RegisterPage() {
     }
 
     const user = data.user;
-    if (user) {
-      // Try to create the profile row immediately (works when no email confirmation).
+    if (data.session && user) {
+      // Create/update profile row when signup returned an authenticated session.
       const { error: profileErr } = await supabase.from("profiles").upsert({
         id: user.id,
         full_name: form.full_name.trim(),
@@ -85,10 +89,11 @@ export default function RegisterPage() {
         stream: showStream ? form.stream : null,
         language: form.language,
       });
-      if (!profileErr) {
-        router.replace("/onboarding");
-        return;
+      if (profileErr) {
+        console.warn("Profile upsert deferred to onboarding:", profileErr.message);
       }
+      router.replace("/onboarding");
+      return;
     }
 
     // No live session -> email confirmation required.
