@@ -5,6 +5,8 @@ export const APP_TAGLINE = "Study With Velocity";
 export const APP_EMAIL = "stuvity.01@gmail.com";
 export const TELEGRAM_URL = "https://t.me/stuvityofficial";
 export const TELEGRAM_HANDLE = "@stuvityofficial";
+export const STUVITY_BOOKS_URL = "https://t.me/stuvitybooks";
+export const STUVITY_BOOKS_HANDLE = "@stuvitybooks";
 
 // External entertainment destinations (Chillama)
 export const MOVIES_URL = "https://net77.cc/home";
