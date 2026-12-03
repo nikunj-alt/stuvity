@@ -52,14 +52,14 @@ export function BrandLoader({
               className="text-tea-ink"
             />
           </svg>
-          <div className="relative aspect-square h-14 w-14 overflow-hidden rounded-full bg-white ring-2 ring-leaf-deep/20 shadow-soft">
+          <div className="relative aspect-square h-16 w-16 overflow-hidden rounded-2xl border border-white/65 dark:border-white/25 bg-white/90 shadow-[0_10px_28px_-6px_rgba(23,107,82,0.35),inset_0_1px_2px_rgba(255,255,255,0.9)]">
             <Image
               src="/logo.png"
               alt="StuVity Logo"
               fill
-              sizes="64px"
+              sizes="72px"
               priority
-              className="object-cover object-center scale-[1.08]"
+              className="object-cover object-center"
             />
           </div>
         </div>

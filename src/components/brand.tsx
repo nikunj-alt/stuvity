@@ -18,16 +18,16 @@ export function Brand({
   };
 
   const boxSizes = {
-    sm: "h-9 w-9",
-    md: "h-11 w-11",
-    lg: "h-14 w-14",
+    sm: "h-9 w-9 rounded-xl",
+    md: "h-11 w-11 rounded-xl",
+    lg: "h-14 w-14 rounded-2xl",
   };
 
   return (
     <div className={cx("flex items-center gap-2.5 select-none", className)}>
       <div
         className={cx(
-          "relative aspect-square shrink-0 overflow-hidden rounded-full bg-white ring-2 ring-leaf-deep/25 shadow-soft",
+          "relative aspect-square shrink-0 overflow-hidden border border-white/65 dark:border-white/25 bg-white/85 shadow-[0_6px_16px_-4px_rgba(16,29,23,0.22),inset_0_1px_1px_rgba(255,255,255,0.9)]",
           boxSizes[size]
         )}
       >
@@ -37,7 +37,7 @@ export function Brand({
           fill
           sizes="64px"
           priority
-          className="object-cover object-center scale-[1.08]"
+          className="object-cover object-center"
         />
       </div>
       <div className="leading-tight">

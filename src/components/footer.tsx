@@ -19,13 +19,13 @@ export function Footer() {
         <div className="grid gap-10 border-b border-white/10 pb-16 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="relative aspect-square h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white ring-2 ring-emerald-400/40 shadow-soft">
+              <div className="relative aspect-square h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-white/40 bg-white/90 shadow-natural">
                 <Image
                   src="/logo.png"
                   alt="StuVity Logo"
                   fill
-                  sizes="40px"
-                  className="object-cover object-center scale-[1.08]"
+                  sizes="48px"
+                  className="object-cover object-center"
                 />
               </div>
               <span className="font-display text-lg font-bold tracking-tight text-white">
@@ -140,13 +140,13 @@ export function Footer() {
 
         {/* Giant Typographic Brand Banner */}
         <div className="overflow-hidden py-12 text-center select-none sm:py-16">
-          <div className="relative mx-auto mb-5 aspect-square h-20 w-20 overflow-hidden rounded-full bg-white ring-2 ring-emerald-400/35 shadow-natural sm:h-24 sm:w-24">
+          <div className="relative mx-auto mb-5 aspect-square h-24 w-24 overflow-hidden rounded-2xl border border-white/45 bg-white/95 shadow-natural sm:h-28 sm:w-28 sm:rounded-3xl">
             <Image
               src="/logo.png"
               alt="StuVity Emblem"
               fill
-              sizes="96px"
-              className="object-cover object-center scale-[1.08]"
+              sizes="112px"
+              className="object-cover object-center"
             />
           </div>
           <div className="relative inline-block w-full">

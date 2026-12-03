@@ -77,8 +77,8 @@ export function StartupSplash() {
 
       {/* Center Choreographed Emblem & Reveal */}
       <div className="relative z-10 flex flex-col items-center px-6 text-center">
-        {/* Orbital Rings + Circular Logo */}
-        <div className="relative grid h-36 w-36 place-items-center sm:h-40 sm:w-40">
+        {/* Orbital Rings + 3D Square Squircle Emblem */}
+        <div className="relative grid h-40 w-40 place-items-center sm:h-44 sm:w-44">
           {/* Outer dashed gold compass ring */}
           <svg
             viewBox="0 0 160 160"
@@ -96,24 +96,29 @@ export function StartupSplash() {
             />
           </svg>
 
-          {/* Precision SVG draw-in progress circle */}
+          {/* Precision SVG draw-in rounded-square progress frame */}
           <svg
             viewBox="0 0 120 120"
-            className="pointer-events-none absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] -rotate-90"
+            className="pointer-events-none absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)]"
             aria-hidden="true"
           >
-            <circle
-              cx="60"
-              cy="60"
-              r="54"
+            <rect
+              x="6"
+              y="6"
+              width="108"
+              height="108"
+              rx="28"
               fill="none"
               stroke="rgba(255,255,255,0.12)"
               strokeWidth="2"
             />
-            <circle
-              cx="60"
-              cy="60"
-              r="54"
+            <rect
+              x="6"
+              y="6"
+              width="108"
+              height="108"
+              rx="28"
+              pathLength={340}
               fill="none"
               stroke="url(#splashGold)"
               strokeWidth="2.5"
@@ -129,15 +134,15 @@ export function StartupSplash() {
             </defs>
           </svg>
 
-          {/* Emblem */}
-          <div className="sv-pop relative aspect-square h-24 w-24 overflow-hidden rounded-full bg-white ring-2 ring-emerald-400/40 shadow-[0_0_50px_rgba(23,107,82,0.65)] sm:h-28 sm:w-28">
+          {/* 3D Square Glass + Clay Emblem */}
+          <div className="sv-pop relative aspect-square h-28 w-28 overflow-hidden rounded-3xl border border-white/55 bg-white/95 shadow-[0_18px_50px_rgba(23,107,82,0.6),inset_0_2px_4px_rgba(255,255,255,0.9)] sm:h-32 sm:w-32">
             <Image
               src="/logo.png"
               alt="StuVity"
               fill
-              sizes="120px"
+              sizes="140px"
               priority
-              className="object-cover object-center scale-[1.08]"
+              className="object-cover object-center"
             />
           </div>
         </div>
