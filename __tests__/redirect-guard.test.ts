@@ -193,10 +193,35 @@ describe("canonical-host middleware", () => {
     expect(loc).not.toContain("vercel.app");
   });
 
-  it("redirects the root path of a non-canonical host", () => {
-    const res = middleware(mockRequest("https://evil.example.com/", "evil.example.com"));
+  it("redirects the root path of a non-canonical *.vercel.app alias", () => {
+    const res = middleware(mockRequest("https://stuvity-ghost.vercel.app/", "stuvity-ghost.vercel.app"));
     expect(res.status).toBe(307);
     expect(locationOf(res).startsWith("https://app.stuvity.com/")).toBe(true);
+  });
+
+  it("serves an attached custom domain directly (no redirect)", () => {
+    const res = middleware(
+      mockRequest("https://stuvity.devs.surf/dashboard?tab=1", "stuvity.devs.surf")
+    );
+    expect(res.status).toBe(200);
+  });
+
+  it("serves the root path of an attached custom domain directly", () => {
+    const res = middleware(mockRequest("https://stuvity.devs.surf/", "stuvity.devs.surf"));
+    expect(res.status).toBe(200);
+  });
+
+  it("still redirects a non-canonical *.vercel.app alias", () => {
+    const res = middleware(
+      mockRequest("https://stuvity-madhavntpl-7876s-projects.vercel.app/home", "stuvity-madhavntpl-7876s-projects.vercel.app")
+    );
+    expect(res.status).toBe(307);
+    expect(locationOf(res).startsWith("https://app.stuvity.com/home")).toBe(true);
+  });
+
+  it("serves a non-canonical host that is not a vercel.app host (custom domains)", () => {
+    const res = middleware(mockRequest("https://www.mysite.dev/", "www.mysite.dev"));
+    expect(res.status).toBe(200);
   });
 });
 
