@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/playwright-report
+/vitest-report.json
 
 # next.js
 /.next/
