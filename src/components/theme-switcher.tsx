@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { THEME_OPTIONS, useTheme, type ThemeId } from "./theme-provider";
+import { FocusTrap } from "./focus-trap";
 import { Icon } from "./icons";
 import { cx } from "@/lib/cx";
 
@@ -9,10 +10,12 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
   const { theme, isDark, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const current = THEME_OPTIONS.find((t) => t.id === theme) ?? THEME_OPTIONS[0];
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Switch theme"
@@ -35,9 +38,11 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
       </button>
 
       {open && (
-        <>
+        <FocusTrap active={open} restoreFocusRef={triggerRef}>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div
+            role="menu"
+            aria-label="Studio Palette"
             className={cx(
               "sv-pop glass-strong absolute z-50 w-60 rounded-2xl p-2 shadow-natural",
               compact ? "right-0 top-12" : "bottom-12 left-0"
@@ -83,7 +88,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
               })}
             </div>
           </div>
-        </>
+        </FocusTrap>
       )}
     </div>
   );

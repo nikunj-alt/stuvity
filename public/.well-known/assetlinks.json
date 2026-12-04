@@ -1,5 +1,6 @@
 [
   {
+    "_comment": "sha256_cert_fingerprints must equal the SHA-256 fingerprint of the keystore that signs the release APK (mobile/app/build.gradle signingConfigs.release). Deployed theme color: #176B52 (src/app/manifest.ts theme_color).",
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",

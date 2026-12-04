@@ -1,5 +1,7 @@
 import { Card } from "@/components/ui";
-import { APP_EMAIL } from "@/lib/constants";
+
+// Role-based contact for privacy / grievance redressal (not a personal Gmail).
+const DPO_EMAIL = "dpo@stuvity.com";
 
 export const metadata = { title: "Privacy Policy — StuVity" };
 
@@ -17,6 +19,9 @@ export default function PrivacyPage() {
             StuVity (&quot;we&quot;, &quot;us&quot;) respects your privacy. This policy explains what we collect,
             why we collect it, and the choices you have.
           </p>
+          <p className="mt-2">
+            This notice is available in English and Hindi. यह सूचना अंग्रेज़ी और हिन्दी दोनों भाषाओं में उपलब्ध है।
+          </p>
         </Section>
 
         <Section title="2. Information we collect">
@@ -26,7 +31,11 @@ export default function PrivacyPage() {
             <li>Study preferences — daily study time, subjects, goals.</li>
             <li>Activity — saved sessions, timetables, progress, resources downloaded.</li>
             <li>Support messages you send us via the support form.</li>
-            <li>AI usage — anonymized counts of Gemini tutoring messages for fair use.</li>
+            <li>
+              AI usage — records of Gemini tutoring messages, keyed to your account and stored with the
+              learning mode and subject you used, are kept for fair-use monitoring. This data is personal
+              and pseudonymized, not anonymized.
+            </li>
           </ul>
         </Section>
 
@@ -66,20 +75,45 @@ export default function PrivacyPage() {
         <Section title="7. Your rights">
           <p>
             You may access, correct, or delete your personal information. To do so, contact us at{" "}
-            <a href={`mailto:${APP_EMAIL}`} className="font-medium text-brand hover:underline">
-              {APP_EMAIL}
+            <a href={`mailto:${DPO_EMAIL}`} className="font-medium text-brand hover:underline">
+              {DPO_EMAIL}
             </a>
             .
           </p>
         </Section>
 
-        <Section title="8. Contact">
+        <Section title="8. Children's Data">
           <p>
-            Questions about this policy? Email us at{" "}
-            <a href={`mailto:${APP_EMAIL}`} className="font-medium text-brand hover:underline">
-              {APP_EMAIL}
+            StuVity is a study platform for students, including minors. We take children&apos;s privacy seriously.
+          </p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>
+              <strong>Who it applies to:</strong> users under 18 years of age (the platform is designed for
+              classes 8–12, generally ages 13–18).
+            </li>
+            <li>
+              <strong>Parental rights:</strong> parents or guardians may request access to, correction of, or
+              deletion of a child&apos;s personal data at any time.
+            </li>
+            <li>
+              <strong>Consent:</strong> for children below the age of consent, we require verifiable consent
+              from a parent or guardian before processing personal data.
+            </li>
+            <li>
+              <strong>Withdrawal:</strong> a parent or guardian may withdraw consent at any time. Withdrawal may
+              limit certain features (for example, the AI tutor) and may result in deletion of the child&apos;s data.
+            </li>
+          </ul>
+        </Section>
+
+        <Section title="9. Data Protection Officer / Grievance Officer">
+          <p>
+            For any privacy concern, grievance, or request (including parental requests under Section 8), please
+            contact our Data Protection Officer / Grievance Officer at{" "}
+            <a href={`mailto:${DPO_EMAIL}`} className="font-medium text-brand hover:underline">
+              {DPO_EMAIL}
             </a>
-            .
+            . We acknowledge requests within 48 hours and aim to resolve them within 30 days.
           </p>
         </Section>
       </Card>

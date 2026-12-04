@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "./auth-provider";
 import { Brand } from "./brand";
 import { Footer } from "./footer";
+import { FocusTrap } from "./focus-trap";
 import { Icon, type IconName } from "./icons";
 import { PageBackdrop } from "./page-backdrop";
 import { RouteProgress } from "./route-progress";
@@ -43,6 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const userMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   const isActive = (href: string) =>
     href !== ROUTES.home ? pathname.startsWith(href) : pathname === href;
@@ -85,6 +87,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   });
 
+  const handleAccountMenuKeyDown = (e: React.KeyboardEvent) => {
+    const menu = accountMenuRef.current;
+    if (!menu) return;
+    const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    if (items.length === 0) return;
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex = -1;
+    switch (e.key) {
+      case "ArrowDown":
+        nextIndex = currentIndex + 1 >= items.length ? 0 : currentIndex + 1;
+        break;
+      case "ArrowUp":
+        nextIndex = currentIndex - 1 < 0 ? items.length - 1 : currentIndex - 1;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = items.length - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    items[nextIndex]?.focus();
+  };
+
   const handleLogout = async () => {
     setUserMenuOpen(false);
     await signOut();
@@ -93,6 +122,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-leaf-deep focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-natural"
+      >
+        Skip to content
+      </a>
       <RouteProgress />
       <PageBackdrop />
 
@@ -150,11 +185,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Quick search"
+              aria-label="Quick search and jump"
+              title="Quick search"
               aria-haspopup="dialog"
-              className="grid h-9 w-9 sm:h-10 sm:w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink md:hidden"
+              className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink md:hidden"
             >
-              <Icon name="search" size={15} />
+              <Icon name="search" size={18} />
             </button>
 
             <ThemeSwitcher compact />
@@ -182,11 +218,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
 
               {userMenuOpen && (
-                <>
+                <FocusTrap active={userMenuOpen} restoreFocusRef={userMenuTriggerRef}>
                   <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
                   <div
+                    ref={accountMenuRef}
                     role="menu"
                     aria-label="Account options"
+                    onKeyDown={handleAccountMenuKeyDown}
                     className="sv-pop glass-strong absolute right-0 top-12 z-50 w-56 rounded-2xl p-2 shadow-natural"
                   >
                     <div className="border-b border-line px-3 py-2">
@@ -242,27 +280,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </button>
                     </div>
                   </div>
-                </>
+                </FocusTrap>
               )}
             </div>
 
             {/* Mobile/tablet drawer trigger */}
-            <button
-              ref={mobileMenuTriggerRef}
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Open navigation menu"
-              aria-haspopup="dialog"
-              aria-expanded={mobileOpen}
-              className="grid h-9 w-9 sm:h-10 sm:w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink xl:hidden"
-            >
-              <Icon name="menu" size={17} />
-            </button>
+            {!isPhone && (
+              <button
+                ref={mobileMenuTriggerRef}
+                onClick={() => setMobileOpen((v) => !v)}
+                aria-label="Open navigation menu"
+                aria-haspopup="dialog"
+                aria-expanded={mobileOpen}
+                className="grid h-9 w-9 sm:h-10 sm:w-10 cursor-pointer place-items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-ink xl:hidden"
+              >
+                <Icon name="menu" size={17} />
+              </button>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Mobile / Tablet Navigation Drawer */}
-      {mobileOpen && (
+      {/* Mobile / Tablet Navigation Drawer — phones use the bottom dock as their single primary nav */}
+      {!isPhone && mobileOpen && (
+        <FocusTrap active={mobileOpen} restoreFocusRef={mobileMenuTriggerRef}>
         <div
           role="dialog"
           aria-modal="true"
@@ -341,10 +382,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </aside>
         </div>
+        </FocusTrap>
       )}
 
       {/* Command Search Modal (Cmd+K) */}
       {searchOpen && (
+        <FocusTrap active={searchOpen} restoreFocusRef={searchTriggerRef}>
         <div
           role="dialog"
           aria-modal="true"
@@ -407,10 +450,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
 
       {/* Main Content */}
       <main
+        id="main-content"
         key={pathname}
         className="sv-fade-up mx-auto w-full max-w-7xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8"
       >
@@ -453,7 +498,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={n.href}
               href={n.href}
               className={cx(
-                "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 text-[10px] font-semibold transition-all",
+                "flex min-w-0 min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 text-[10px] font-semibold transition-all",
                 active
                   ? "bg-leaf-deep text-white shadow-soft"
                   : "text-inksoft hover:text-ink"

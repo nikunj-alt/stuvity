@@ -77,6 +77,8 @@ export const metadata: Metadata = {
 
 const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var t=localStorage.getItem("stuvity_theme_v2");if(t==="dark"||t==="midnight"||t==="emerald")t="forest";else if(t==="light"||t==="daylight")t="oat";else if(t==="sunset")t="sand";if(t!=="oat"&&t!=="forest"&&t!=="sand")t="oat";var r=document.documentElement;r.setAttribute("data-theme",t);if(t==="forest")r.classList.add("dark");else r.classList.remove("dark");}catch(e){}})();`;
 
+const SERVICE_WORKER_REGISTRATION_SCRIPT = `(function(){try{if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){})}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -86,6 +88,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+        {process.env.NODE_ENV === "production" && (
+          <script dangerouslySetInnerHTML={{ __html: SERVICE_WORKER_REGISTRATION_SCRIPT }} />
+        )}
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>

@@ -7,7 +7,7 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth-provider";
 import { Icon } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
-import { Badge, Button, Card, SectionTitle, Skeleton, cx } from "@/components/ui";
+import { Badge, Card, SectionTitle, Skeleton, cx } from "@/components/ui";
 import { ROUTES, TELEGRAM_URL, TELEGRAM_HANDLE } from "@/lib/constants";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -179,18 +179,20 @@ export default function HomePage() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href={ROUTES.gyani}>
-                <button className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#101D17] shadow-natural transition-all hover:bg-stone-100 hover:scale-[1.02] active:scale-[0.98]">
-                  <span>Ask Gyani Baba</span>
-                  <Icon name="arrowRight" size={15} />
-                </button>
+              <Link
+                href={ROUTES.gyani}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#101D17] shadow-natural transition-all hover:bg-stone-100 hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <span>Ask Gyani Baba</span>
+                <Icon name="arrowRight" size={15} />
               </Link>
               {!isGuest && (
-                <Link href={ROUTES.pandit}>
-                  <button className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20">
-                    <Icon name="calendar" size={15} />
-                    <span>Manage timetable</span>
-                  </button>
+                <Link
+                  href={ROUTES.pandit}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20"
+                >
+                  <Icon name="calendar" size={15} />
+                  <span>Manage timetable</span>
                 </Link>
               )}
             </div>
@@ -269,10 +271,12 @@ export default function HomePage() {
                       : "Plan your first study session — it takes 30 seconds."}
                   </p>
                   {!isGuest && (
-                    <Link href={ROUTES.pandit}>
-                      <Button className="mt-4" size="sm" icon="plus">
-                        Add sessions
-                      </Button>
+                    <Link
+                      href={ROUTES.pandit}
+                      className="mt-4 inline-flex h-10 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full bg-leaf-deep px-4 text-sm font-medium text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-sprout-dark hover:shadow-natural active:scale-[0.98]"
+                    >
+                      <Icon name="plus" size={16} />
+                      Add sessions
                     </Link>
                   )}
                 </Card>
@@ -432,10 +436,14 @@ export default function HomePage() {
             <p className="mt-2 text-sm text-moss">
               Join {TELEGRAM_HANDLE} for daily revision prompts and study groups.
             </p>
-            <a href={TELEGRAM_URL} target="_blank" rel="noreferrer">
-              <Button className="mt-3 w-full" variant="outline" icon="external">
-                Open Telegram
-              </Button>
+            <a
+              href={TELEGRAM_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex h-11 w-full cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-leaf-deep/30 bg-white/50 px-6 text-sm font-medium text-leaf-deep transition-all duration-300 hover:border-tea-ink hover:bg-white/80 hover:text-tea-ink active:scale-[0.98] dark:bg-white/5 dark:text-ink dark:hover:bg-white/10"
+            >
+              <Icon name="external" size={16} />
+              Open Telegram
             </a>
           </Card>
         </div>

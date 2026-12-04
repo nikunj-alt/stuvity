@@ -9,6 +9,12 @@ import { APP_EMAIL } from "@/lib/constants";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-leaf-deep focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-natural"
+      >
+        Skip to content
+      </a>
       <CanonicalOriginGuard />
       <PageBackdrop forcedSrc="/backdrops/auth.jpg" />
       <div className="relative flex min-h-screen flex-col">
@@ -28,7 +34,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
         </header>
-        <main className="sv-fade-up flex flex-1 items-center justify-center px-4 py-12">
+        <main id="main-content" className="sv-fade-up flex flex-1 items-center justify-center px-4 py-12">
           {children}
         </main>
         <Footer />

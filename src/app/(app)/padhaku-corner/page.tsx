@@ -17,10 +17,17 @@ export default function PadhakuCornerPage() {
   useEffect(() => {
     if (status !== "launching") return;
 
+    // Never auto-navigate for users who prefer reduced motion.
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    // Give the user a clear chance to opt out before redirecting.
     const timer = window.setTimeout(() => {
       setStatus("opened");
       window.location.assign(STUVITY_BOOKS_URL);
-    }, 1450);
+    }, 5000);
 
     return () => window.clearTimeout(timer);
   }, [status]);

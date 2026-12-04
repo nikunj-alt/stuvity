@@ -110,48 +110,143 @@ export type Database = {
         }
         Relationships: []
       }
+      consent_records: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          phone: string | null
+          status: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          phone?: string | null
+          status?: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          phone?: string | null
+          status?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guest_usage: {
+        Row: {
+          completion_tokens: number
+          created_at: string
+          key: string
+          mode: string | null
+          model: string | null
+          prompt_tokens: number
+        }
+        Insert: {
+          completion_tokens?: number
+          created_at?: string
+          key: string
+          mode?: string | null
+          model?: string | null
+          prompt_tokens?: number
+        }
+        Update: {
+          completion_tokens?: number
+          created_at?: string
+          key?: string
+          mode?: string | null
+          model?: string | null
+          prompt_tokens?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          age_declared: number | null
           avatar_url: string | null
           class_level: number | null
+          consent_at: string | null
           created_at: string
           daily_study_time: number | null
           email: string | null
           full_name: string
+          guardian_verification: string | null
           id: string
           language: string
+          parental_consent: boolean
           role: string
           stream: string | null
           study_preferences: NonNullable<Json>
           updated_at: string
         }
         Insert: {
+          age_declared?: number | null
           avatar_url?: string | null
           class_level?: number | null
+          consent_at?: string | null
           created_at?: string
           daily_study_time?: number | null
           email?: string | null
           full_name?: string
+          guardian_verification?: string | null
           id: string
           language?: string
+          parental_consent?: boolean
           role?: string
           stream?: string | null
           study_preferences?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
+          age_declared?: number | null
           avatar_url?: string | null
           class_level?: number | null
+          consent_at?: string | null
           created_at?: string
           daily_study_time?: number | null
           email?: string | null
           full_name?: string
+          guardian_verification?: string | null
           id?: string
           language?: string
+          parental_consent?: boolean
           role?: string
           stream?: string | null
           study_preferences?: NonNullable<Json>
           updated_at?: string
+        }
+        Relationships: []
+      }
+      rate_limit_state: {
+        Row: {
+          count: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          count?: number
+          key?: string
+          window_start?: string
         }
         Relationships: []
       }
@@ -448,7 +543,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_rate_limit: {
+        Args: { p_key: string; p_max: number; p_window_ms: number }
+        Returns: {
+          allowed: boolean
+          count: number
+          reset_at: string
+        }[]
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      record_guest_usage: {
+        Args: {
+          p_completion_tokens: number
+          p_key: string
+          p_mode: string
+          p_model: string
+          p_prompt_tokens: number
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

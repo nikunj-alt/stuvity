@@ -37,7 +37,7 @@ const variantClasses: Record<Variant, string> = {
   ghost:
     "text-moss hover:bg-white/60 dark:hover:bg-white/5 hover:text-leaf-deep dark:hover:text-ink",
   danger:
-    "bg-red-700 text-white hover:bg-red-800 border border-transparent hover:-translate-y-0.5",
+    "bg-danger text-white hover:bg-danger-strong border border-transparent hover:-translate-y-0.5",
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -118,17 +118,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           ref={ref}
           id={inputId}
           className={cx(
-            "h-11 w-full rounded-xl border border-kraft-dark bg-white/80 dark:bg-kraft px-4 text-sm text-ink transition-colors",
-            "placeholder:text-inksoft/70 focus:border-leaf-deep focus:outline-none focus:ring-2 focus:ring-leaf-deep/15",
+            "h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm text-ink transition-colors",
+            "placeholder:text-inksoft/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15",
             icon && "pl-10",
-            error && "border-red-500 focus:ring-red-500/20",
+            error && "border-alert focus:ring-alert/20",
             className
           )}
           {...props}
         />
       </div>
       {error ? (
-        <p className="mt-1 text-xs text-red-600">{error}</p>
+        <p className="mt-1 text-xs text-danger">{error}</p>
       ) : hint ? (
         <p className="mt-1 text-xs text-inksoft">{hint}</p>
       ) : null}
@@ -155,14 +155,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={inputId}
           className={cx(
-            "w-full rounded-xl border border-kraft-dark bg-white/80 dark:bg-kraft px-4 py-3 text-sm text-ink transition-colors",
-            "placeholder:text-inksoft/70 focus:border-leaf-deep focus:outline-none focus:ring-2 focus:ring-leaf-deep/15",
-            error && "border-red-500",
+            "w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink transition-colors",
+            "placeholder:text-inksoft/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15",
+            error && "border-alert",
             className
           )}
           {...props}
         />
-        {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+        {error ? <p className="mt-1 text-xs text-danger">{error}</p> : null}
       </div>
     );
   }
@@ -186,8 +186,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         <select
           ref={ref}
           className={cx(
-            "h-11 w-full appearance-none rounded-xl border border-kraft-dark bg-white/80 dark:bg-kraft px-4 pr-10 text-sm text-ink transition-colors",
-            "focus:border-leaf-deep focus:outline-none focus:ring-2 focus:ring-leaf-deep/15",
+            "h-11 w-full appearance-none rounded-xl border border-line bg-surface px-4 pr-10 text-sm text-ink transition-colors",
+            "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15",
+            error && "border-alert",
             className
           )}
           {...props}
@@ -198,7 +199,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           <Icon name="chevronDown" size={17} />
         </span>
       </div>
-      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-1 text-xs text-danger">{error}</p> : null}
     </div>
   );
 });
@@ -221,7 +222,7 @@ export function Card({
       style={style}
       className={cx(
         "rounded-2xl transition-all duration-300",
-        glass ? "glass-strong" : "glass shadow-soft",
+        glass ? "glass-strong" : "bg-surface border border-line shadow-soft",
         glow && "hover:-translate-y-0.5 hover:shadow-natural hover:border-tea/40",
         className
       )}
@@ -232,13 +233,13 @@ export function Card({
 }
 
 const badgeTones = {
-  brand: "bg-leaf-deep/12 text-leaf-deep dark:text-sprout border border-leaf-deep/20",
-  positive: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20",
-  accent: "bg-tea/15 text-amber-800 dark:text-tea-light border border-tea/30",
-  yellow: "bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/25",
-  neutral: "bg-kraft dark:bg-kraft-dark text-inksoft border border-line",
-  danger: "bg-red-500/12 text-red-700 dark:text-red-300 border border-red-500/25",
-  dark: "bg-leaf-deep text-white",
+  brand: "bg-brand/12 text-brand dark:text-brand-soft border border-brand/20",
+  positive: "bg-positive/10 text-positive-strong dark:text-positive border border-positive/25",
+  accent: "bg-accent/12 text-accent-strong dark:text-accent border border-accent/30",
+  yellow: "bg-secondary/15 text-accent-strong dark:text-secondary border border-secondary/25",
+  neutral: "bg-surface2 text-inksoft border border-line",
+  danger: "bg-alert/12 text-danger dark:text-alert border border-alert/25",
+  dark: "bg-brand text-white",
 };
 
 export function Badge({
@@ -289,10 +290,10 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 const alertTones = {
-  info: "bg-leaf-deep/10 text-leaf-deep dark:text-sprout border-leaf-deep/25",
-  success: "bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 border-emerald-500/25",
-  warning: "bg-tea/12 text-amber-900 dark:text-amber-200 border-tea/30",
-  error: "bg-red-500/10 text-red-800 dark:text-red-200 border-red-500/25",
+  info: "bg-brand/10 text-brand dark:text-brand-soft border-brand/25",
+  success: "bg-positive/10 text-positive-strong dark:text-positive border-positive/25",
+  warning: "bg-accent/10 text-accent-strong dark:text-accent border-accent/30",
+  error: "bg-alert/10 text-danger dark:text-alert border-alert/25",
 };
 
 export function Alert({

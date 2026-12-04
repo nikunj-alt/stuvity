@@ -66,44 +66,105 @@ export default function GyaniBabaPage() {
       setMessages((m) => [...m, { role: "user", content: q }]);
       setBusy(true);
 
+      const payload = {
+        messages: [...messages.filter((m) => m.content), { role: "user", content: q }],
+        subject: selectedSubject,
+        classLevel: cls,
+        stream,
+        language: selectedLang,
+        mode: selectedMode,
+        guestId: isGuest ? guestId() : undefined,
+      };
+
       try {
         const res = await fetch("/api/gyani", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: [...messages.filter((m) => m.content), { role: "user", content: q }],
-            subject: selectedSubject,
-            classLevel: cls,
-            stream,
-            language: selectedLang,
-            mode: selectedMode,
-            guestId: isGuest ? guestId() : undefined,
-          }),
+          body: JSON.stringify(payload),
         });
 
-        const data = await res.json().catch(() => ({}));
-
-        if (res.status === 503) {
-          setConfigMissing(true);
-          setMessages((m) => [
-            ...m,
-            {
-              role: "assistant",
-              content:
-                "I'm not configured yet — the school hasn't added an AI key. Please contact the administrator at " +
-                APP_EMAIL +
-                " to enable me.",
-            },
-          ]);
-          return;
-        }
+        const contentType = res.headers.get("content-type") ?? "";
+        const isEventStream = contentType.includes("text/event-stream");
 
         if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 503) {
+            setConfigMissing(true);
+            setMessages((m) => [
+              ...m,
+              {
+                role: "assistant",
+                content:
+                  "I'm not configured yet — the school hasn't added an AI key. Please contact the administrator at " +
+                  APP_EMAIL +
+                  " to enable me.",
+              },
+            ]);
+            return;
+          }
           setError(data.error || "Something went wrong. Try again.");
           return;
         }
 
-        setMessages((m) => [...m, { role: "assistant", content: data.text }]);
+        // Streaming path: read the SSE body and progressively fill the reply.
+        if (isEventStream && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let pendingText = "";
+
+          // Reserve an empty assistant bubble that fills up as tokens arrive.
+          setMessages((m) => [...m, { role: "assistant", content: "" }]);
+
+          const appendPending = () => {
+            const token = pendingText;
+            pendingText = "";
+            if (!token) return;
+            setMessages((m) => {
+              const next = [...m];
+              for (let i = next.length - 1; i >= 0; i--) {
+                if (next[i].role === "assistant") {
+                  next[i] = { role: "assistant", content: next[i].content + token };
+                  break;
+                }
+              }
+              return next;
+            });
+          };
+
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() ?? "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const raw = trimmed.slice(5).trim();
+              if (!raw || raw === "[DONE]") continue;
+              let parsed: { text?: string };
+              try {
+                parsed = JSON.parse(raw) as { text?: string };
+              } catch {
+                continue;
+              }
+              if (typeof parsed?.text === "string" && parsed.text) {
+                pendingText += parsed.text;
+                appendPending();
+              }
+            }
+          }
+          return;
+        }
+
+        // Fallback: a single JSON blob (e.g. served from the response cache).
+        const data = await res.json().catch(() => ({}));
+        if (typeof data.text === "string") {
+          setMessages((m) => [...m, { role: "assistant", content: data.text }]);
+        } else if (typeof data.error === "string") {
+          setError(data.error);
+        }
       } catch {
         setError("Network error. Check your connection and retry.");
       } finally {
@@ -130,6 +191,19 @@ export default function GyaniBabaPage() {
     setError(null);
     setConfigMissing(false);
   };
+
+  // Text announced to screen readers when assistant state changes
+  // (new response, busy, or error).
+  const latestAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+  const liveStatus = busy
+    ? "Gyani Baba is thinking…"
+    : error
+      ? error
+      : configMissing
+        ? "The AI assistant is not enabled yet."
+        : latestAssistant
+          ? latestAssistant.content
+          : "";
 
   return (
     <div className="flex min-h-0 flex-col gap-4 lg:h-[calc(100vh-7.5rem)] lg:flex-row">
@@ -207,17 +281,32 @@ export default function GyaniBabaPage() {
           )}
         </div>
 
+        {/* Live region: screen-reader announcement of assistant busy / error / new-response states */}
+        <div aria-live="polite" className="sr-only">
+          {liveStatus}
+        </div>
+
         {/* Input */}
         <div className="border-t border-line p-3 sm:p-4">
           <div className="flex gap-2">
+            <label htmlFor="gyani-input" className="sr-only">
+              Message Gyani Baba
+            </label>
             <input
+              id="gyani-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
               placeholder="Ask Gyani Baba anything…"
               className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 sm:px-4"
             />
-            <Button variant="primary" onClick={() => send()} loading={busy} icon="send">
+            <Button
+              variant="primary"
+              onClick={() => send()}
+              loading={busy}
+              icon="send"
+              aria-label="Send message"
+            >
               <span className="hidden sm:inline">Send</span>
             </Button>
           </div>

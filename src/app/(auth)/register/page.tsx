@@ -7,6 +7,17 @@ import { getAuthRedirectUrl, isSupabaseConfigured, supabase } from "@/lib/supaba
 import { Button, Card, Input, Select, Alert } from "@/components/ui";
 import { CLASSES, STREAMS, PREFERRED_LANGUAGES, APP_EMAIL } from "@/lib/constants";
 
+function computeAge(dob: string): number | null {
+  if (!dob) return null;
+  const d = new Date(dob);
+  if (Number.isNaN(d.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - d.getFullYear();
+  const m = today.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age -= 1;
+  return age;
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState({
@@ -16,13 +27,18 @@ export default function RegisterPage() {
     class_level: "",
     stream: "",
     language: "en",
+    dob: "",
   });
+  const [parentalConsent, setParentalConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verificationNotice, setVerificationNotice] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const cls = form.class_level ? Number(form.class_level) : 0;
   const showStream = cls >= 11;
+  const age = computeAge(form.dob);
+  const isMinor = age !== null && age < 18;
+  const isChild = age !== null && age < 13;
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -52,6 +68,24 @@ export default function RegisterPage() {
       setError("Please select your stream.");
       return;
     }
+    if (!form.dob) {
+      setError("Please select your date of birth.");
+      return;
+    }
+    if (age === null) {
+      setError("Please enter a valid date of birth.");
+      return;
+    }
+    if (age < 13) {
+      setError(
+        "You must be at least 13 to create an account. A parent or guardian must complete the verification flow first."
+      );
+      return;
+    }
+    if (isMinor && !parentalConsent) {
+      setError("Parental consent is required to continue.");
+      return;
+    }
 
     if (!supabase) {
       setError("Sign-up is unavailable until Supabase is configured.");
@@ -68,6 +102,9 @@ export default function RegisterPage() {
           class_level: cls,
           stream: showStream ? form.stream : null,
           language: form.language,
+          age_declared: age,
+          parental_consent: isMinor ? parentalConsent : null,
+          consent_at: isMinor && parentalConsent ? new Date().toISOString() : null,
         },
       },
     });
@@ -88,7 +125,10 @@ export default function RegisterPage() {
         class_level: cls,
         stream: showStream ? form.stream : null,
         language: form.language,
-      });
+        age_declared: age,
+        parental_consent: isMinor ? parentalConsent : null,
+        consent_at: isMinor && parentalConsent ? new Date().toISOString() : null,
+      } as never);
       if (profileErr) {
         console.warn("Profile upsert deferred to onboarding:", profileErr.message);
       }
@@ -179,6 +219,36 @@ export default function RegisterPage() {
               ))}
             </Select>
           </div>
+          <Input
+            label="Date of birth"
+            type="date"
+            value={form.dob}
+            onChange={(e) => set("dob", e.target.value)}
+          />
+          {isChild && (
+            <Alert tone="warning">
+              <span>
+                You must be at least 13 to create an account. A parent or guardian must complete the verification flow first. Please contact{" "}
+                <a href={`mailto:${APP_EMAIL}`} className="font-semibold underline">
+                  {APP_EMAIL}
+                </a>
+                .
+              </span>
+            </Alert>
+          )}
+          {isMinor && !isChild && (
+            <label className="flex items-start gap-3 rounded-xl border border-kraft-dark bg-white/60 px-4 py-3 text-sm text-ink dark:bg-kraft">
+              <input
+                type="checkbox"
+                checked={parentalConsent}
+                onChange={(e) => setParentalConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-leaf-deep"
+              />
+              <span>
+                I confirm that my parent or guardian has reviewed StuVity&apos;s services and consents to my use of the platform, including AI tutoring.
+              </span>
+            </label>
+          )}
           {showStream && (
             <Select label="Stream" value={form.stream} onChange={(e) => set("stream", e.target.value)}>
               <option value="">Select your stream</option>

@@ -50,6 +50,7 @@ export default function PanditPage() {
   const [genStart, setGenStart] = useState("09:00");
   const [genEnd, setGenEnd] = useState("20:00");
   const [genBusy, setGenBusy] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const cls = (profile?.class_level ?? Number(user?.user_metadata?.class_level)) || 0;
   const stream = (profile?.stream as string) || (user?.user_metadata?.stream as string) || "";
@@ -110,6 +111,13 @@ export default function PanditPage() {
       ignore = true;
     };
   }, [user, week]);
+
+  // Auto-dismiss the delete confirmation if the user idles for a few seconds.
+  useEffect(() => {
+    if (!deleteConfirmId) return;
+    const t = setTimeout(() => setDeleteConfirmId(null), 4000);
+    return () => clearTimeout(t);
+  }, [deleteConfirmId]);
 
   function minutesOf(t?: string | null) {
     if (!t) return null;
@@ -433,18 +441,46 @@ export default function PanditPage() {
                             </p>
                           </div>
                           {s.status === "planned" && (
-                            <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "completed")} title="Mark complete" aria-label="Mark session complete">
+                            <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "completed")} title="Mark complete" aria-label="Mark session complete" className="min-h-[44px] min-w-[44px]">
                               <Icon name="check" size={15} className="text-positive" />
                             </Button>
                           )}
                           {s.status === "planned" && (
-                            <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "missed")} title="Mark missed" aria-label="Mark session missed">
+                            <Button variant="ghost" size="sm" onClick={() => setStatus(s.id, "missed")} title="Mark missed" aria-label="Mark session missed" className="min-h-[44px] min-w-[44px]">
                               <Icon name="x" size={15} className="text-accent" />
                             </Button>
                           )}
-                          <Button variant="ghost" size="sm" onClick={() => removeSession(s.id)} title="Delete" aria-label="Delete session">
-                            <Icon name="trash" size={15} className="text-inksoft hover:text-danger" />
-                          </Button>
+                          {deleteConfirmId === s.id ? (
+                            <>
+                              <Button
+                                variant="danger"
+                                size="sm"
+                                onClick={() => {
+                                  setDeleteConfirmId(null);
+                                  removeSession(s.id);
+                                }}
+                                title="Confirm delete"
+                                aria-label="Confirm delete session"
+                                className="min-h-[44px] min-w-[44px]"
+                              >
+                                <Icon name="trash" size={15} />
+                              </Button>
+                              <Button variant="ghost" size="sm" onClick={() => setDeleteConfirmId(null)} title="Cancel delete" aria-label="Cancel delete" className="min-h-[44px] min-w-[44px]">
+                                <Icon name="x" size={15} />
+                              </Button>
+                            </>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setDeleteConfirmId((prev) => (prev === s.id ? null : s.id))}
+                              title="Delete"
+                              aria-label="Delete session"
+                              className="min-h-[44px] min-w-[44px]"
+                            >
+                              <Icon name="trash" size={15} className="text-inksoft hover:text-danger" />
+                            </Button>
+                          )}
                         </div>
                       ))}
                     </div>

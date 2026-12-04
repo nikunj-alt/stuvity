@@ -11,8 +11,28 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
   web-check:
     name: Web Typecheck, Lint & Build
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -40,7 +60,7 @@ jobs:
 
   android-apk:
     name: Build Android APK
-    needs: web-check
+    needs: [web-check, test]
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -90,7 +110,7 @@ jobs:
 
   windows-exe:
     name: Build Windows EXE
-    needs: web-check
+    needs: [web-check, test]
     if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     steps:

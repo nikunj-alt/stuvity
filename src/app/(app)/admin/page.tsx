@@ -386,7 +386,7 @@ function Resources({ data, act }: { data: ResourceRow[]; act: (a: string, p?: Re
                       <Button size="sm" variant="outline" onClick={() => act("resource:toggle", { id: r.id, published: !r.published })}>
                         {r.published ? "Hide" : "Publish"}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => act("resource:delete", { id: r.id })}>
+                      <Button size="sm" variant="ghost" onClick={() => act("resource:delete", { id: r.id })} aria-label={`Delete ${r.title}`}>
                         <Icon name="trash" size={15} />
                       </Button>
                     </div>
